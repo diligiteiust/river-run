@@ -2,28 +2,38 @@
 
 ## Product name
 
-TBD (waiting on project description)
+River Run (working title, planned)
 
 ## Tagline
 
-TBD (waiting on project description)
+Fly the river. Dodge, shoot, and survive as far as you can. (draft, planned)
 
 ## Platform / requirements
 
-TBD (waiting on project description)
+Web browser game, no install (planned). Proposed target: current desktop Chrome, Safari, and Firefox, with keyboard controls.
 
 ## Key features
 
-TBD (waiting on project description)
+All planned:
+
+- 3D flight in a jet over a winding river with turns and banks
+- Steer and speed up or slow down; crash into the banks
+- Distance and score, and restart after a crash
+- Static obstacles to dodge or destroy by shooting
+- Difficulty that rises the further you fly
+- Fuel pickups (proposed)
+- Moving obstacles to avoid or destroy
+- Enemies that shoot at the jet; dodge their fire and shoot back
+- Later polish: better graphics, sound, menus, and high scores
 
 ## Pricing / links
 
-TBD (waiting on project description)
+TBD
 
 ## Screenshots / assets
 
-TBD (waiting on project description)
+TBD (no playable build yet; original assets only, planned)
 
 ## Latest release highlights
 
-TBD (waiting on project description)
+No release yet. Planning is done: constitution, roadmap, and the first spec are written (2026-12-28).
