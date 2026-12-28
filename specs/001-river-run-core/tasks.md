@@ -6,7 +6,7 @@
 
 **Tests**: Unit tests with Vitest for game logic are included (confirmed in d2).
 
-**Status**: Phase 1 in progress (plan confirmed in Nunc Age Decisions d2).
+**Status**: Phase 1 done (plan confirmed in Nunc Age Decisions d2).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -24,7 +24,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 - [x] T001 Initialize the Vite + TypeScript project at the repository root (`package.json`, `index.html`, `tsconfig.json`, `vite.config.ts`, `.gitignore` for `node_modules/` and `dist/`)
 - [x] T002 Add Three.js and Vitest dependencies; add `dev`, `build`, `preview`, and `test` scripts
 - [x] T003 Create the source layout from plan.md: `src/main.ts`, `src/input/`, `src/game/`, `src/render/`, `src/ui/`, `tests/unit/`, `public/`
-- [ ] T004 Update `README.md` with what the game is and how to install, run, test, and build it
+- [x] T004 Update `README.md` with what the game is and how to install, run, test, and build it
 
 **Checkpoint**: `npm run dev` serves a blank page and `npm test` runs.
 
@@ -59,8 +59,8 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 
 ### Phase 1 done
 
-- [ ] T020 [US1] Run unit tests and a production build; play-test the Phase 1 acceptance scenarios in the browser
-- [ ] T021 [US1] Update `WEBSITE_BRIEF.md` with Phase 1 features and commit the playable build
+- [x] T020 [US1] Run unit tests and a production build; play-test the Phase 1 acceptance scenarios in the browser
+- [x] T021 [US1] Update `WEBSITE_BRIEF.md` with Phase 1 features and commit the playable build
 
 **Checkpoint**: Phase 1 is playable and testable in the browser.
 

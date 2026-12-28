@@ -17,6 +17,10 @@ const keyboard = new Keyboard();
 const ui = document.getElementById("ui")!;
 const screens = new Screens(ui);
 const hud = new Hud(ui);
+const hint = document.createElement("div");
+hint.style.cssText = "position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:16px;opacity:0.85;text-shadow:0 2px 4px rgba(0,0,0,0.6)";
+hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down";
+ui.appendChild(hint);
 
 let game = newGame();
 let last = performance.now();

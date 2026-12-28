@@ -2,7 +2,7 @@
 
 **Branch**: `001-river-run-core` (work stays on `main`; the repo is local only) | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
 
-**Status**: Confirmed in Nunc Age Decisions d2 (2026-12-28). Phase 1 in progress.
+**Status**: Confirmed in Nunc Age Decisions d2 (2026-12-28). Phase 1 done.
 
 ## Summary
 
