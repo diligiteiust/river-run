@@ -1,9 +1,9 @@
 import { View } from "./render/scene";
 import { createJet } from "./render/jet";
 import { RiverView } from "./render/river";
-import { riverCenter } from "./game/river";
-import { createJetState, updateJet } from "./game/jet";
+import { newGame, restart, stepGame } from "./game/state";
 import { Keyboard } from "./input/keyboard";
+import { Screens } from "./ui/screens";
 
 const STEP = 1 / 60; // fixed simulation step
 
@@ -12,33 +12,66 @@ const jetModel = createJet();
 view.scene.add(jetModel);
 const river = new RiverView(view.scene);
 const keyboard = new Keyboard();
+const screens = new Screens(document.getElementById("ui")!);
 
-const jet = createJetState(riverCenter(0));
-let distance = 0;
+let game = newGame();
 let last = performance.now();
 let accumulator = 0;
 let roll = 0;
+let crashTime = 0;
+
+// Pause while the tab is hidden so the jet does not crash unseen.
+let paused = document.hidden;
+document.addEventListener("visibilitychange", () => {
+  paused = document.hidden;
+  last = performance.now();
+});
 
 function frame(now: number): void {
   accumulator += Math.min((now - last) / 1000, 0.25);
   last = now;
+  if (paused) accumulator = 0;
+
+  if (keyboard.takeRestart() && game.phase === "crashed") {
+    game = restart(game);
+    screens.hide();
+    roll = 0;
+    crashTime = 0;
+    jetModel.rotation.set(0, 0, 0);
+  }
+
   const controls = keyboard.controls();
+  const wasFlying = game.phase === "flying";
   while (accumulator >= STEP) {
-    distance += updateJet(jet, controls, STEP);
+    stepGame(game, controls, STEP);
     accumulator -= STEP;
   }
-  river.update(distance);
+  if (wasFlying && game.phase === "crashed") {
+    crashTime = now;
+    screens.showCrash();
+  }
+  river.update(game.distance);
 
-  // Bank into turns for a bit of feel.
-  const targetRoll = ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45;
-  roll += (targetRoll - roll) * 0.15;
-  jetModel.rotation.z = roll;
-  jetModel.position.x = jet.x;
-  jetModel.position.y = 1.6 + Math.sin(now / 500) * 0.08;
+  if (game.phase === "flying") {
+    const targetRoll = ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45;
+    roll += (targetRoll - roll) * 0.15;
+    jetModel.rotation.z = roll;
+    jetModel.position.y = 1.6 + Math.sin(now / 500) * 0.08;
+  } else {
+    // Crash: drop onto the bank and tip over.
+    const t = Math.min((now - crashTime) / 700, 1);
+    jetModel.position.y = 1.6 - t * 1.1;
+    jetModel.rotation.z = roll + t * 1.2;
+    jetModel.rotation.x = t * 0.4;
+  }
+  jetModel.position.x = game.jet.x;
   const exhaust = jetModel.getObjectByName("exhaust");
-  if (exhaust) exhaust.scale.setScalar(0.6 + (jet.speed / 48) * 0.8);
+  if (exhaust) {
+    exhaust.visible = game.phase === "flying";
+    exhaust.scale.setScalar(0.6 + (game.jet.speed / 48) * 0.8);
+  }
 
-  view.follow(jet.x);
+  view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);
 }
