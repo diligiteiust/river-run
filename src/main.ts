@@ -4,6 +4,8 @@ import { RiverView } from "./render/river";
 import { newGame, restart, stepGame } from "./game/state";
 import { Keyboard } from "./input/keyboard";
 import { Screens } from "./ui/screens";
+import { Hud } from "./ui/hud";
+import { displayDistance, scoreFor } from "./game/scoring";
 
 const STEP = 1 / 60; // fixed simulation step
 
@@ -12,7 +14,9 @@ const jetModel = createJet();
 view.scene.add(jetModel);
 const river = new RiverView(view.scene);
 const keyboard = new Keyboard();
-const screens = new Screens(document.getElementById("ui")!);
+const ui = document.getElementById("ui")!;
+const screens = new Screens(ui);
+const hud = new Hud(ui);
 
 let game = newGame();
 let last = performance.now();
@@ -48,7 +52,7 @@ function frame(now: number): void {
   }
   if (wasFlying && game.phase === "crashed") {
     crashTime = now;
-    screens.showCrash();
+    screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance)}`);
   }
   river.update(game.distance);
 
@@ -71,6 +75,7 @@ function frame(now: number): void {
     exhaust.scale.setScalar(0.6 + (game.jet.speed / 48) * 0.8);
   }
 
+  hud.update(game.distance);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);

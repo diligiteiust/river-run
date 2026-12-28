@@ -41,7 +41,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 - [x] T005 [P] [US1] Unit tests for river generation in `tests/unit/river.test.ts` (continuous path, banks ordered left/right, width within limits)
 - [x] T006 [P] [US1] Unit tests for jet movement and speed limits in `tests/unit/jet.test.ts`
 - [x] T007 [P] [US1] Unit tests for bank collision in `tests/unit/collision.test.ts`
-- [ ] T008 [P] [US1] Unit tests for distance and scoring in `tests/unit/scoring.test.ts`
+- [x] T008 [P] [US1] Unit tests for distance and scoring in `tests/unit/scoring.test.ts`
 
 ### Implementation for Phase 1
 
@@ -52,9 +52,9 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 - [x] T013 [US1] Implement keyboard input mapping in `src/input/keyboard.ts`
 - [x] T014 [US1] Implement jet steering and speed up/slow down in `src/game/jet.ts`
 - [x] T015 [US1] Implement bank collision and crash state in `src/game/collision.ts` and `src/game/state.ts`
-- [ ] T016 [US1] Implement distance and score in `src/game/scoring.ts` and the HUD in `src/ui/hud.ts`
+- [x] T016 [US1] Implement distance and score in `src/game/scoring.ts` and the HUD in `src/ui/hud.ts`
 - [x] T017 [US1] Add crash screen and restart in `src/ui/screens.ts` and `src/game/state.ts`
-- [ ] T018 [US1] Wire input, simulation, rendering, and HUD in `src/main.ts` with a fixed time step
+- [x] T018 [US1] Wire input, simulation, rendering, and HUD in `src/main.ts` with a fixed time step
 - [x] T019 [US1] Handle window resize and tab focus loss
 
 ### Phase 1 done
