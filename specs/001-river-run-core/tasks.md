@@ -77,7 +77,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 - [x] T026 [US2] Implement the difficulty curve by distance in `src/game/difficulty.ts`
 - [x] T027 [US2] (proposed) Add fuel drain, fuel depots, fuel HUD, and out-of-fuel crash
 - [x] T028 [US2] Render obstacles, shots, and depots with original models
-- [ ] T029 [US2] Play-test Phase 2 acceptance scenarios, update `WEBSITE_BRIEF.md`, commit
+- [x] T029 [US2] Play-test Phase 2 acceptance scenarios, update `WEBSITE_BRIEF.md`, commit
 
 **Checkpoint**: Phase 2 is playable and clearly harder the further you fly.
 

@@ -75,3 +75,22 @@ describe("fuel", () => {
     expect(restart(g).fuel).toBe(FUEL_MAX);
   });
 });
+
+describe("fuel tuning", () => {
+  it("lets a slow flight reach the first depot and refuel", () => {
+    const g = newGame();
+    let refueled = false;
+    let sawDepot = false;
+    for (let i = 0; i < 60 * 200 && g.phase === "flying"; i++) {
+      const c = pilot(g);
+      c.slower = true;
+      stepGame(g, c, 1 / 60);
+      if (g.objects.some((o) => o.kind === "depot" && Math.abs(o.d - g.distance) < 16)) sawDepot = true;
+      if (sawDepot && g.fuel > 90) refueled = true;
+      if (sawDepot && g.distance > 900) break;
+    }
+    expect(g.crashCause).not.toBe("fuel");
+    expect(sawDepot).toBe(true);
+    expect(refueled).toBe(true);
+  });
+});
