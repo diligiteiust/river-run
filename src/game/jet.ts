@@ -7,6 +7,8 @@ export const STEER_SPEED = 16; // lateral units per second
 export const SPEED_CHANGE = 18; // forward speed change per second while a key is held
 /** Half the wingspan; the wings, not the center, decide bank contact. */
 export const JET_HALF_WIDTH = 3.2;
+/** Half the jet's length, used for hitting objects ahead. */
+export const JET_HALF_LENGTH = 2.6;
 
 export interface Controls {
   left: boolean;

@@ -1,6 +1,7 @@
 import { View } from "./render/scene";
 import { createJet } from "./render/jet";
 import { RiverView } from "./render/river";
+import { ObjectsView } from "./render/objects";
 import { newGame, restart, stepGame } from "./game/state";
 import { Keyboard } from "./input/keyboard";
 import { Screens } from "./ui/screens";
@@ -13,6 +14,7 @@ const view = new View();
 const jetModel = createJet();
 view.scene.add(jetModel);
 const river = new RiverView(view.scene);
+const objectsView = new ObjectsView(river.group);
 const keyboard = new Keyboard();
 const ui = document.getElementById("ui")!;
 const screens = new Screens(ui);
@@ -42,6 +44,7 @@ function frame(now: number): void {
 
   if (keyboard.takeRestart() && game.phase === "crashed") {
     game = restart(game);
+    objectsView.clear();
     screens.hide();
     roll = 0;
     crashTime = 0;
@@ -59,6 +62,7 @@ function frame(now: number): void {
     screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance)}`);
   }
   river.update(game.distance);
+  objectsView.sync(game.objects);
 
   if (game.phase === "flying") {
     const targetRoll = ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45;
