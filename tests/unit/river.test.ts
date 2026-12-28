@@ -15,7 +15,7 @@ describe("river generation", () => {
     for (let d = 0; d < 20000; d += 1.3) {
       const s = riverSlice(d);
       expect(s.left).toBeLessThan(s.right);
-      expect(s.right - s.left).toBeCloseTo(RIVER_WIDTH, 6);
+      expect(s.right - s.left).toBeCloseTo(riverHalfWidth(d) * 2, 6);
       expect(s.center).toBeGreaterThan(s.left);
       expect(s.center).toBeLessThan(s.right);
     }

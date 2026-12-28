@@ -1,3 +1,4 @@
+import { obstacleChanceAt } from "./difficulty";
 import { riverSlice } from "./river";
 import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
@@ -24,9 +25,9 @@ const SIZES: Record<ObjectKind, { halfWidth: number; halfLength: number; points:
   ship: { halfWidth: 3.2, halfLength: 4.5, points: 60 },
 };
 
-/** Chance that a slot holds an obstacle. Constant until the difficulty curve arrives. */
-export function obstacleChance(_d: number): number {
-  return 0.6;
+/** Chance that a slot holds an obstacle. Grows with difficulty. */
+export function obstacleChance(d: number): number {
+  return obstacleChanceAt(d);
 }
 
 /** The obstacle in slot k, or null if the slot is empty. Always leaves room for the jet on at least one side. */
@@ -46,12 +47,14 @@ export function obstacleInSlot(k: number): RiverObject | null {
   const gaps = (cx: number) => {
     let left = Infinity;
     let right = Infinity;
+    let inside = Infinity; // distance from the obstacle edge to the nearest bank
     for (let dd = -span; dd <= span; dd += 1) {
       const t = riverSlice(d + dd);
       left = Math.min(left, cx - size.halfWidth - t.left);
       right = Math.min(right, t.right - (cx + size.halfWidth));
+      inside = Math.min(inside, cx - size.halfWidth - t.left, t.right - (cx + size.halfWidth));
     }
-    return { left, right };
+    return { left, right, inside };
   };
   let g = gaps(x);
   if (g.left < gap && g.right < gap) {
@@ -62,6 +65,14 @@ export function obstacleInSlot(k: number): RiverObject | null {
       g = gaps(x);
     }
     if (g.left < gap && g.right < gap) return null; // no safe spot: leave the slot empty
+  }
+  if (g.inside < 0) {
+    // Slide back inside the banks if a bend would push the obstacle into one.
+    for (let i = 0; i < 40 && g.inside < 0; i++) {
+      x += g.left < g.right ? 0.5 : -0.5;
+      g = gaps(x);
+    }
+    if (g.inside < 0 || (g.left < gap && g.right < gap)) return null;
   }
   return { id: k, kind, d, x, ...size, destroyed: false };
 }
