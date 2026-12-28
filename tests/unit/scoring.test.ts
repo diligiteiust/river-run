@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { displayDistance, scoreFor } from "../../src/game/scoring";
 import { newGame, restart, stepGame } from "../../src/game/state";
 
-const none = { left: false, right: false, faster: false, slower: false };
+const none = { left: false, right: false, faster: false, slower: false, fire: false };
 
 describe("distance and scoring", () => {
   it("starts at zero", () => {

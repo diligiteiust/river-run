@@ -2,6 +2,7 @@ import { View } from "./render/scene";
 import { createJet } from "./render/jet";
 import { RiverView } from "./render/river";
 import { ObjectsView } from "./render/objects";
+import { ShotsView } from "./render/shots";
 import { newGame, restart, stepGame } from "./game/state";
 import { Keyboard } from "./input/keyboard";
 import { Screens } from "./ui/screens";
@@ -15,13 +16,14 @@ const jetModel = createJet();
 view.scene.add(jetModel);
 const river = new RiverView(view.scene);
 const objectsView = new ObjectsView(river.group);
+const shotsView = new ShotsView(river.group);
 const keyboard = new Keyboard();
 const ui = document.getElementById("ui")!;
 const screens = new Screens(ui);
 const hud = new Hud(ui);
 const hint = document.createElement("div");
 hint.style.cssText = "position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:16px;opacity:0.85;text-shadow:0 2px 4px rgba(0,0,0,0.6)";
-hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down";
+hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down    Space or F: shoot";
 ui.appendChild(hint);
 
 let game = newGame();
@@ -45,6 +47,7 @@ function frame(now: number): void {
   if (keyboard.takeRestart() && game.phase === "crashed") {
     game = restart(game);
     objectsView.clear();
+    shotsView.clear();
     screens.hide();
     roll = 0;
     crashTime = 0;
@@ -59,10 +62,11 @@ function frame(now: number): void {
   }
   if (wasFlying && game.phase === "crashed") {
     crashTime = now;
-    screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance)}`);
+    screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance, game.bonus)}`);
   }
   river.update(game.distance);
   objectsView.sync(game.objects);
+  shotsView.sync(game.shots);
 
   if (game.phase === "flying") {
     const targetRoll = ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45;
@@ -83,7 +87,7 @@ function frame(now: number): void {
     exhaust.scale.setScalar(0.6 + (game.jet.speed / 48) * 0.8);
   }
 
-  hud.update(game.distance);
+  hud.update(game.distance, game.bonus);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);

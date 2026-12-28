@@ -16,8 +16,8 @@ export class Hud {
     this.score = bar.querySelector(".s")!;
   }
 
-  update(distance: number): void {
+  update(distance: number, bonus = 0): void {
     this.distance.textContent = String(displayDistance(distance));
-    this.score.textContent = String(scoreFor(distance));
+    this.score.textContent = String(scoreFor(distance, bonus));
   }
 }

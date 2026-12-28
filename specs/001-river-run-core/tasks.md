@@ -72,8 +72,8 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 
 - [ ] T022 [P] [US2] Unit tests for obstacle collisions, shooting hits, difficulty curve, and fuel in `tests/unit/`
 - [x] T023 [US2] Add static obstacles and spawning ahead of the jet in `src/game/spawner.ts`
-- [ ] T024 [US2] Add jet shooting and projectiles in `src/game/projectile.ts`
-- [ ] T025 [US2] Add obstacle collision, destruction, and points
+- [x] T024 [US2] Add jet shooting and projectiles in `src/game/projectile.ts`
+- [x] T025 [US2] Add obstacle collision, destruction, and points
 - [ ] T026 [US2] Implement the difficulty curve by distance in `src/game/difficulty.ts`
 - [ ] T027 [US2] (proposed) Add fuel drain, fuel depots, fuel HUD, and out-of-fuel crash
 - [ ] T028 [US2] Render obstacles, shots, and depots with original models

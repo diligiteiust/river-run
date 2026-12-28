@@ -3,7 +3,7 @@ import { JET_HALF_WIDTH, type Controls } from "../../src/game/jet";
 import type { GameState } from "../../src/game/state";
 import type { RiverObject } from "../../src/game/spawner";
 
-const none: Controls = { left: false, right: false, faster: false, slower: false };
+const none: Controls = { left: false, right: false, faster: false, slower: false, fire: false };
 
 function sideGaps(o: RiverObject) {
   let left = Infinity;

@@ -6,7 +6,7 @@ import { overlapsObject } from "../../src/game/collision";
 import { newGame, restart, stepGame } from "../../src/game/state";
 import type { Controls } from "../../src/game/jet";
 
-const none: Controls = { left: false, right: false, faster: false, slower: false };
+const none: Controls = { left: false, right: false, faster: false, slower: false, fire: false };
 
 import { pilot } from "./pilot";
 

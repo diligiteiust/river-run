@@ -23,6 +23,7 @@ export class Keyboard {
       right: has("ArrowRight", "KeyD"),
       faster: has("ArrowUp", "KeyW"),
       slower: has("ArrowDown", "KeyS"),
+      fire: has("Space", "KeyF"),
     };
   }
 

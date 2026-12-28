@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CRUISE_SPEED, MAX_SPEED, MIN_SPEED, STEER_SPEED, createJetState, updateJet, type Controls } from "../../src/game/jet";
 
-const none: Controls = { left: false, right: false, faster: false, slower: false };
+const none: Controls = { left: false, right: false, faster: false, slower: false, fire: false };
 const dt = 1 / 60;
 
 describe("jet movement", () => {

@@ -15,6 +15,7 @@ export interface Controls {
   right: boolean;
   faster: boolean;
   slower: boolean;
+  fire: boolean;
 }
 
 export interface Jet {

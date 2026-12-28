@@ -4,7 +4,7 @@ import { riverSlice } from "../../src/game/river";
 import { JET_HALF_WIDTH } from "../../src/game/jet";
 import { newGame, restart, stepGame } from "../../src/game/state";
 
-const none = { left: false, right: false, faster: false, slower: false };
+const none = { left: false, right: false, faster: false, slower: false, fire: false };
 
 describe("bank collision", () => {
   it("is safe in the middle of the river", () => {
