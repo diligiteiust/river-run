@@ -35,6 +35,12 @@ export class View {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Keep the chase camera behind the jet as it moves sideways. */
+  follow(x: number): void {
+    this.camera.position.x = x;
+    this.camera.lookAt(x, 1, -30);
+  }
+
   render(): void {
     this.renderer.render(this.scene, this.camera);
   }
