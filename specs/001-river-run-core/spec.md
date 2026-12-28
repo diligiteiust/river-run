@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft (waiting for plan confirmation in Nunc Age Decisions d2)
+**Status**: Confirmed in Nunc Age Decisions d2 (2026-12-28); Phase 1 in progress
 
 **Input**: Artur's description: "Create an old school game based on the River ride game. It will be a web game. And our version would be a 3d game with better graphics. The player flights a jet over the river, which has some turns and obstacles and the further you fly, the more difficult it gets. At some point, there would be moving obstacles that the jet has to either avoid or destroy by shooting at them. Finally there would be enemies shooting at the jet, so the player has to avoid being shoot and can shoot back to destroy enemies."
 
@@ -14,9 +14,9 @@
 
 **Why**: Artur wants an old-school game he can play in a web browser, with a 3D look and better graphics than the original. This spec covers the whole game at a high level and defines Phase 1 in detail. Later phases get their own specs when they start.
 
-**Scope of this spec**: the core game loop across all five roadmap phases (see [../roadmap.md](../roadmap.md)). Implementation starts with Phase 1 only, after d2 is confirmed.
+**Scope of this spec**: the core game loop across all five roadmap phases (see [../roadmap.md](../roadmap.md)). Implementation starts with Phase 1 only; d2 is confirmed.
 
-Items marked "(proposed)" are agent suggestions, not stated by Artur, and are pending confirmation in Decisions d2.
+Items marked "(proposed)" are agent suggestions, not stated by Artur. The plan, stack, and phases were confirmed in Decisions d2; fuel (FR-012) is still open.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -160,7 +160,7 @@ The player gets better graphics, sound and music, a start menu and pause, a game
 
 These can be answered later in Nunc Age Decisions; none blocks Phase 1 except the plan confirmation (d2).
 
-1. Confirm the proposed stack (TypeScript, Vite, Three.js), keyboard-first controls, and the five phases (d2).
+1. Confirm the proposed stack (TypeScript, Vite, Three.js), keyboard-first controls, and the five phases (d2). Answered: confirmed, "Looks good, start Phase 1".
 2. Fuel: should the game include fuel and fuel depots like the original? (proposed for Phase 2)
 3. Lives: one crash ends the game, or does the player have several lives?
 4. Camera: behind and above the jet (chase view), or a higher top-down-like 3D view?

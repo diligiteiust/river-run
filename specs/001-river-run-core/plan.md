@@ -2,7 +2,7 @@
 
 **Branch**: `001-river-run-core` (work stays on `main`; the repo is local only) | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
 
-**Status**: Proposed, pending confirmation in Nunc Age Decisions d2. No game code is written yet.
+**Status**: Confirmed in Nunc Age Decisions d2 (2026-12-28). Phase 1 in progress.
 
 ## Summary
 
@@ -41,7 +41,7 @@ Build River Run, a 3D browser game inspired by River Raid, in five phases: fligh
 | V. Keep it simple | Pass: three runtime/dev dependencies, no engine or framework beyond Three.js |
 | VI. Original work only | Pass: original models and sounds, working title River Run |
 
-Proposed constitution items are pending d2; if Artur changes the stack or phases, this plan is updated.
+Proposed constitution items were confirmed in d2.
 
 ## Architecture Sketch
 

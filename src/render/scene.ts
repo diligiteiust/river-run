@@ -1,0 +1,41 @@
+import * as THREE from "three";
+
+/** Scene, chase camera, lights, and renderer. */
+export class View {
+  readonly scene = new THREE.Scene();
+  readonly camera: THREE.PerspectiveCamera;
+  readonly renderer: THREE.WebGLRenderer;
+
+  constructor() {
+    this.scene.background = new THREE.Color(0x8fc4e8);
+    this.scene.fog = new THREE.Fog(0x8fc4e8, 90, 220);
+
+    this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
+    // Chase view: behind and above the jet, looking forward along -z.
+    this.camera.position.set(0, 9, 16);
+    this.camera.lookAt(0, 1, -30);
+
+    this.scene.add(new THREE.HemisphereLight(0xdff1ff, 0x4a6b3a, 1.1));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+    sun.position.set(-30, 50, 20);
+    this.scene.add(sun);
+
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(this.renderer.domElement);
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  }
+
+  resize(): void {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  render(): void {
+    this.renderer.render(this.scene, this.camera);
+  }
+}
