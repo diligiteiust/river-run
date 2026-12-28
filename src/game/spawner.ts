@@ -4,7 +4,7 @@ import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
 import { hash01 } from "./random";
 
-export type ObjectKind = "rock" | "ship";
+export type ObjectKind = "rock" | "ship" | "depot";
 
 export interface RiverObject {
   id: number;
@@ -20,7 +20,10 @@ export interface RiverObject {
 
 export const FIRST_OBSTACLE = 350; // clear river at the start of a flight
 export const SLOT = 75; // distance between possible obstacle positions
-const SIZES: Record<ObjectKind, { halfWidth: number; halfLength: number; points: number }> = {
+export const FIRST_DEPOT = 800;
+export const DEPOT_SPACING = 850;
+export const DEPOT_POINTS = 80;
+const SIZES: Record<"rock" | "ship", { halfWidth: number; halfLength: number; points: number }> = {
   rock: { halfWidth: 2.4, halfLength: 2.2, points: 30 },
   ship: { halfWidth: 3.2, halfLength: 4.5, points: 60 },
 };
@@ -85,6 +88,27 @@ export function obstaclesBetween(from: number, to: number): RiverObject[] {
   for (let k = k0; k <= k1; k++) {
     const o = obstacleInSlot(k);
     if (o && o.d >= from && o.d <= to) out.push(o);
+  }
+  return out;
+}
+
+/** Fuel depot number n: a pad spanning the river. */
+export function depotAt(n: number): RiverObject {
+  const d = FIRST_DEPOT + n * DEPOT_SPACING;
+  const s = riverSlice(d);
+  // Depots span the river, so any safe line over them refuels the jet.
+  const halfWidth = s.right - s.center - 0.4;
+  return { id: 100000 + n, kind: "depot", d, x: s.center, halfWidth, halfLength: 12, points: DEPOT_POINTS, destroyed: false };
+}
+
+/** Fuel depots with centers in [from, to]. */
+export function depotsBetween(from: number, to: number): RiverObject[] {
+  const out: RiverObject[] = [];
+  const n0 = Math.max(0, Math.ceil((from - FIRST_DEPOT) / DEPOT_SPACING));
+  for (let n = n0; ; n++) {
+    const depot = depotAt(n);
+    if (depot.d > to) break;
+    out.push(depot);
   }
   return out;
 }

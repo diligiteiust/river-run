@@ -5,6 +5,27 @@ const rockMat = new THREE.MeshStandardMaterial({ color: 0x6e6a66, roughness: 0.9
 const hullMat = new THREE.MeshStandardMaterial({ color: 0x4b3a2f, roughness: 0.8 });
 const deckMat = new THREE.MeshStandardMaterial({ color: 0xc9b27c, roughness: 0.7 });
 
+const depotMat = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 });
+const depotEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd8452b, roughness: 0.6 });
+
+function createDepot(o: RiverObject): THREE.Object3D {
+  const depot = new THREE.Group();
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 2, 0.25, o.halfLength * 2), depotMat);
+  pad.position.y = 0.12;
+  depot.add(pad);
+  for (const z of [-o.halfLength + 0.6, o.halfLength - 0.6]) {
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 2, 0.3, 0.8), depotEdgeMat);
+    stripe.position.set(0, 0.14, z);
+    depot.add(stripe);
+  }
+  for (const x of [-3, 0, 3]) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.32, 5), depotEdgeMat);
+    bar.position.set(x * (o.halfWidth / 6), 0.15, 0);
+    depot.add(bar);
+  }
+  return depot;
+}
+
 function createRock(o: RiverObject): THREE.Object3D {
   const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
   rock.scale.set(o.halfWidth, 1.6, o.halfLength);
@@ -40,7 +61,7 @@ export class ObjectsView {
       seen.add(o.id);
       let m = this.meshes.get(o.id);
       if (!m) {
-        m = o.kind === "rock" ? createRock(o) : createShip(o);
+        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : createShip(o);
         this.meshes.set(o.id, m);
         this.parent.add(m);
       }

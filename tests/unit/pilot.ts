@@ -20,7 +20,7 @@ function sideGaps(o: RiverObject) {
 export function pilot(g: GameState): Controls {
   let target = riverSlice(g.distance + 8).center;
   const upcoming = g.objects
-    .filter((o) => !o.destroyed && o.d + o.halfLength + 3 > g.distance && o.d - g.distance < 80)
+    .filter((o) => !o.destroyed && o.kind !== "depot" && o.d + o.halfLength + 3 > g.distance && o.d - g.distance < 80)
     .sort((a, b) => a.d - b.d);
   if (upcoming.length) {
     const o = upcoming[0];

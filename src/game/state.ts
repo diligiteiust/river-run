@@ -1,11 +1,12 @@
 import { riverCenter } from "./river";
 import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
-import { obstaclesBetween, type RiverObject } from "./spawner";
+import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
+import { FUEL_MAX, drainFuel, refuel } from "./fuel";
 import { FIRE_COOLDOWN, SHOT_RANGE, SHOT_SPEED, shotHits, type Shot } from "./projectile";
 
 export type Phase = "flying" | "crashed";
-export type CrashCause = "bank" | "obstacle";
+export type CrashCause = "bank" | "obstacle" | "fuel";
 
 export interface GameState {
   phase: Phase;
@@ -18,10 +19,12 @@ export interface GameState {
   fireCooldown: number;
   /** Points from destroyed objects. */
   bonus: number;
+  /** Fuel left, from 0 to FUEL_MAX. */
+  fuel: number;
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0 };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
@@ -35,8 +38,10 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   }
   updateObjects(state);
   updateShots(state, controls.fire, dt);
+  updateFuel(state, dt);
+  if (state.crashCause === "fuel") return;
   for (const o of state.objects) {
-    if (!o.destroyed && overlapsObject(state.jet.x, state.distance, o)) {
+    if (o.kind !== "depot" && !o.destroyed && overlapsObject(state.jet.x, state.distance, o)) {
       state.phase = "crashed";
       state.crashCause = "obstacle";
       return;
@@ -51,6 +56,9 @@ const BEHIND = 30;
 function updateObjects(state: GameState): void {
   const known = new Set(state.objects.map((o) => o.id));
   for (const o of obstaclesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+    if (!known.has(o.id)) state.objects.push(o);
+  }
+  for (const o of depotsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
   state.objects = state.objects.filter((o) => o.d >= state.distance - BEHIND);
@@ -80,4 +88,18 @@ function updateShots(state: GameState, fire: boolean, dt: number): void {
     }
   }
   state.shots = state.shots.filter((shot) => shot.d !== Infinity && shot.d < state.distance + SHOT_RANGE);
+}
+
+/** Fuel drains over time; flying over a depot refuels; running out ends the flight. */
+function updateFuel(state: GameState, dt: number): void {
+  state.fuel = drainFuel(state.fuel, dt);
+  for (const o of state.objects) {
+    if (o.kind === "depot" && !o.destroyed && overlapsObject(state.jet.x, state.distance, o)) {
+      state.fuel = refuel(state.fuel, dt);
+    }
+  }
+  if (state.fuel <= 0) {
+    state.phase = "crashed";
+    state.crashCause = "fuel";
+  }
 }
