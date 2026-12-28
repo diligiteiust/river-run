@@ -1,0 +1,25 @@
+{
+  "version": "1.5.1",
+  "integration_state_schema": 1,
+  "installed_integrations": [
+    "none",
+    "cursor-agent",
+    "grok"
+  ],
+  "integration_settings": {
+    "none": {
+      "script": "sh",
+      "invoke_separator": "."
+    },
+    "cursor-agent": {
+      "script": "sh",
+      "invoke_separator": "-"
+    },
+    "grok": {
+      "script": "sh",
+      "invoke_separator": "-"
+    }
+  },
+  "integration": "none",
+  "default_integration": "none"
+}
