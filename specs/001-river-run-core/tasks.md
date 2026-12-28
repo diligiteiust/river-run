@@ -39,7 +39,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 ### Tests for Phase 1
 
 - [x] T005 [P] [US1] Unit tests for river generation in `tests/unit/river.test.ts` (continuous path, banks ordered left/right, width within limits)
-- [ ] T006 [P] [US1] Unit tests for jet movement and speed limits in `tests/unit/jet.test.ts`
+- [x] T006 [P] [US1] Unit tests for jet movement and speed limits in `tests/unit/jet.test.ts`
 - [ ] T007 [P] [US1] Unit tests for bank collision in `tests/unit/collision.test.ts`
 - [ ] T008 [P] [US1] Unit tests for distance and scoring in `tests/unit/scoring.test.ts`
 
@@ -49,8 +49,8 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 - [x] T010 [P] [US1] Add a simple original jet model and place it on screen in `src/render/jet.ts`
 - [x] T011 [US1] Implement procedural river path generation in `src/game/river.ts`
 - [x] T012 [US1] Render river, banks, and terrain in chunks that scroll and recycle in `src/render/river.ts`
-- [ ] T013 [US1] Implement keyboard input mapping in `src/input/keyboard.ts`
-- [ ] T014 [US1] Implement jet steering and speed up/slow down in `src/game/jet.ts`
+- [x] T013 [US1] Implement keyboard input mapping in `src/input/keyboard.ts`
+- [x] T014 [US1] Implement jet steering and speed up/slow down in `src/game/jet.ts`
 - [ ] T015 [US1] Implement bank collision and crash state in `src/game/collision.ts` and `src/game/state.ts`
 - [ ] T016 [US1] Implement distance and score in `src/game/scoring.ts` and the HUD in `src/ui/hud.ts`
 - [ ] T017 [US1] Add crash screen and restart in `src/ui/screens.ts` and `src/game/state.ts`
