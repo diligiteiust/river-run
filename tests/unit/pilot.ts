@@ -47,5 +47,15 @@ export function pilot(g: GameState): Controls {
   const here = riverSlice(g.distance);
   target = Math.max(here.left + JET_HALF_WIDTH + 0.4, Math.min(here.right - JET_HALF_WIDTH - 0.4, target));
   const diff = target - g.jet.x;
-  return { ...none, left: diff < -0.25, right: diff > 0.25 };
+  const boat = g.objects
+    .filter((o) => o.kind === "boat" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 80)
+    .sort((a, b) => a.d - b.d)[0];
+  const depotBlocks = boat ? g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < boat.d) : false;
+  const enemy = g.objects
+    .filter((o) => o.kind === "enemy" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 90)
+    .sort((a, b) => a.d - b.d)[0];
+  const fireBoat = !!boat && !depotBlocks && Math.abs(boat.x - g.jet.x) < boat.halfWidth + 0.8;
+  const fireEnemy = !!enemy && Math.abs(enemy.x - g.jet.x) < enemy.halfWidth + 1.0;
+  const fire = fireBoat || fireEnemy;
+  return { ...none, left: diff < -0.25, right: diff > 0.25, fire };
 }

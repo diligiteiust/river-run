@@ -5,8 +5,8 @@ import { hash01 } from "./random";
 import { depotsBetween, type RiverObject } from "./spawner";
 import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
-export const FIRST_ENEMY = 3593.75; // between a static slot and the moving-boat line, after moving boats
-export const ENEMY_SPACING = 300;
+export const FIRST_ENEMY = 3687.5; // midway between static slots, well away from moving boats
+export const ENEMY_SPACING = 450; // keeps later enemies away from boats too
 export const ENEMY_POINTS = 120;
 export const ENEMY_FIRE_RANGE = 150;
 export const ENEMY_FIRE_INTERVAL = 1.6;
