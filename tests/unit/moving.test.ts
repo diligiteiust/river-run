@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_MOVING, boatAt, boatsBetween, moveBoats } from "../../src/game/moving";
+import { BOAT_POINTS, FIRST_MOVING, boatAt, boatsBetween, moveBoats } from "../../src/game/moving";
 import { newGame, stepGame } from "../../src/game/state";
 import { riverSlice } from "../../src/game/river";
 import { pilot } from "./pilot";
@@ -78,5 +78,22 @@ describe("moving obstacle collisions", () => {
     }
     expect(g.phase).toBe("flying");
     expect(g.distance).toBeGreaterThan(boat.d);
+  });
+});
+
+describe("shooting moving boats", () => {
+  it("destroys a moving boat and adds its points", () => {
+    const g = newGame();
+    const boat = boatAt(0)!;
+    g.distance = boat.d - 30;
+    g.jet.x = boat.x;
+    g.objects = [boat];
+    for (let i = 0; i < 60 * 4 && g.phase === "flying" && !boat.destroyed; i++) {
+      const diff = boat.x - g.jet.x;
+      stepGame(g, { left: diff < -0.15, right: diff > 0.15, faster: false, slower: false, fire: true }, 1 / 60);
+    }
+    expect(boat.destroyed).toBe(true);
+    expect(g.bonus).toBe(BOAT_POINTS);
+    expect(g.phase).toBe("flying");
   });
 });

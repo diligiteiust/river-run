@@ -89,7 +89,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 
 - [ ] T030 [P] [US3] Unit tests for moving obstacle paths and collisions
 - [x] T031 [US3] Add moving obstacles with movement patterns, introduced at a set distance
-- [ ] T032 [US3] Make moving obstacles destructible by shots and award points
+- [x] T032 [US3] Make moving obstacles destructible by shots and award points
 - [ ] T033 [US3] Render moving obstacles and play-test Phase 3 acceptance scenarios; update `WEBSITE_BRIEF.md`; commit
 
 **Checkpoint**: Phase 3 is playable with moving obstacles.
