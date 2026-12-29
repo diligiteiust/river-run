@@ -8,6 +8,20 @@ const deckMat = new THREE.MeshStandardMaterial({ color: 0xc9b27c, roughness: 0.7
 const depotMat = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 });
 const depotEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd8452b, roughness: 0.6 });
 
+
+const boatHullMat = new THREE.MeshStandardMaterial({ color: 0xf28c28, roughness: 0.7 });
+const boatCabinMat = new THREE.MeshStandardMaterial({ color: 0xfff4d6, roughness: 0.6 });
+
+function createBoat(o: RiverObject): THREE.Object3D {
+  const boat = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 2, 1.0, o.halfLength * 1.8), boatHullMat);
+  hull.position.y = 0.35;
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 1.1, 1.2, o.halfLength * 0.7), boatCabinMat);
+  cabin.position.y = 1.4;
+  boat.add(hull, cabin);
+  return boat;
+}
+
 function createDepot(o: RiverObject): THREE.Object3D {
   const depot = new THREE.Group();
   const pad = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 2, 0.25, o.halfLength * 2), depotMat);
@@ -61,7 +75,7 @@ export class ObjectsView {
       seen.add(o.id);
       let m = this.meshes.get(o.id);
       if (!m) {
-        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : createShip(o);
+        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : o.kind === "boat" ? createBoat(o) : createShip(o);
         this.meshes.set(o.id, m);
         this.parent.add(m);
       }

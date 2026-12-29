@@ -24,6 +24,14 @@ export function pilot(g: GameState): Controls {
     .sort((a, b) => a.d - b.d);
   if (upcoming.length) {
     const o = upcoming[0];
+    // A boat crosses the river, so aim for the side that is open now, with a little lead for its motion.
+    if (o.kind === "boat") {
+      const depotAhead = g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < o.d);
+      const s = riverSlice(g.distance);
+      const aim = Math.max(s.left + JET_HALF_WIDTH + 0.5, Math.min(s.right - JET_HALF_WIDTH - 0.5, o.x));
+      const diff = aim - g.jet.x;
+      return { ...none, left: diff < -0.25, right: diff > 0.25, fire: !depotAhead && Math.abs(o.x - g.jet.x) < o.halfWidth + 1.2 };
+    }
     const gaps = sideGaps(o);
     const s = riverSlice(Math.max(g.distance, o.d - o.halfLength - 3));
     if (gaps.left >= gaps.right) target = (s.left + o.x - o.halfWidth) / 2;

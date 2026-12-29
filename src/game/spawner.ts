@@ -4,7 +4,7 @@ import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
 import { hash01 } from "./random";
 
-export type ObjectKind = "rock" | "ship" | "depot";
+export type ObjectKind = "rock" | "ship" | "depot" | "boat";
 
 export interface RiverObject {
   id: number;
@@ -16,6 +16,8 @@ export interface RiverObject {
   halfLength: number;
   points: number;
   destroyed: boolean;
+  /** Lateral speed, used by moving boats. */
+  vx?: number;
 }
 
 export const FIRST_OBSTACLE = 350; // clear river at the start of a flight

@@ -2,6 +2,7 @@ import { riverCenter } from "./river";
 import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
+import { boatsBetween, moveBoats } from "./moving";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
 import { FIRE_COOLDOWN, SHOT_RANGE, SHOT_SPEED, shotHits, type Shot } from "./projectile";
 
@@ -37,6 +38,7 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
     return;
   }
   updateObjects(state);
+  moveBoats(state.objects, dt);
   updateShots(state, controls.fire, dt);
   updateFuel(state, dt);
   if (state.crashCause === "fuel") return;
@@ -59,6 +61,9 @@ function updateObjects(state: GameState): void {
     if (!known.has(o.id)) state.objects.push(o);
   }
   for (const o of depotsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+    if (!known.has(o.id)) state.objects.push(o);
+  }
+  for (const o of boatsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
   state.objects = state.objects.filter((o) => o.d >= state.distance - BEHIND);
