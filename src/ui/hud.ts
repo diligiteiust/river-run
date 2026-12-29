@@ -1,6 +1,7 @@
 import { displayDistance, scoreFor } from "../game/scoring";
 import { FUEL_MAX, isLowFuel } from "../game/fuel";
 import { HEALTH_MAX } from "../game/state";
+import { checkpointTimeLeft, type Awards } from "../game/awards";
 
 /** Distance and score readout shown while flying and after a crash. */
 export class Hud {
@@ -10,6 +11,8 @@ export class Hud {
   private fuel: HTMLDivElement;
   private fuelBox: HTMLDivElement;
   private health: HTMLDivElement;
+  private checkpoint: HTMLDivElement;
+  private popup: HTMLDivElement;
 
   constructor(root: HTMLElement) {
 
@@ -41,6 +44,20 @@ export class Hud {
     root.appendChild(healthBox);
     this.parts.push(healthBox);
     this.health = healthBox.querySelector(".health")!;
+    const checkpoint = document.createElement("div");
+    checkpoint.style.cssText =
+      "position:absolute;top:62px;left:0;right:0;text-align:center;font-size:18px;font-weight:600;" +
+      "letter-spacing:1px;text-shadow:0 2px 4px rgba(0,0,0,0.6)";
+    root.appendChild(checkpoint);
+    this.parts.push(checkpoint);
+    this.checkpoint = checkpoint;
+    const popup = document.createElement("div");
+    popup.style.cssText =
+      "position:absolute;top:30%;left:0;right:0;text-align:center;font-size:30px;font-weight:800;" +
+      "letter-spacing:1px;color:#ffe27a;text-shadow:0 2px 6px rgba(0,0,0,0.8);pointer-events:none";
+    root.appendChild(popup);
+    this.parts.push(popup);
+    this.popup = popup;
     this.distance = bar.querySelector(".d")!;
     this.score = bar.querySelector(".s")!;
   }
@@ -49,7 +66,7 @@ export class Hud {
     for (const el of this.parts) el.style.visibility = visible ? "visible" : "hidden";
   }
 
-  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX): void {
+  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX, awards?: Awards): void {
     this.distance.textContent = String(displayDistance(distance));
     this.score.textContent = String(scoreFor(distance, bonus));
     const frac = Math.max(0, fuel / FUEL_MAX);
@@ -63,5 +80,13 @@ export class Hud {
     const hp = Math.max(0, health / HEALTH_MAX);
     this.health.style.width = (hp * 100).toFixed(1) + "%";
     this.health.style.background = hp <= 0.3 ? "#e8412c" : "#3ecf6a";
+    if (awards) {
+      const left = checkpointTimeLeft(awards);
+      this.checkpoint.textContent = "NEXT MARK " + awards.nextMark + "   TIME " + left.toFixed(1) + "s";
+      this.checkpoint.style.color = left < 5 ? "#ff8a70" : "#fff";
+      const latest = awards.popups[awards.popups.length - 1];
+      this.popup.textContent = latest ? latest.text : "";
+      this.popup.style.opacity = latest ? String(Math.min(1, latest.life / 0.5)) : "0";
+    }
   }
 }

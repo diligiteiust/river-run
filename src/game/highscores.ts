@@ -10,7 +10,8 @@ export interface ScoreStore {
   setItem(key: string, value: string): void;
 }
 
-export const HIGH_SCORE_KEY = "river-run-high-scores";
+/** New key for the rebalanced scoring. Scores saved under the old key used 1 point per distance unit and are left unused. */
+export const HIGH_SCORE_KEY = "river-run-high-scores-v2";
 export const HIGH_SCORE_LIMIT = 5;
 
 export function loadHighScores(store: ScoreStore | null): HighScore[] {

@@ -9,6 +9,7 @@ import { Keyboard } from "./input/keyboard";
 import { Screens } from "./ui/screens";
 import { Hud } from "./ui/hud";
 import { displayDistance, scoreFor } from "./game/scoring";
+import { breakdown } from "./game/awards";
 import { nextScreen, simulationRuns, type Screen } from "./game/flow";
 import { loadHighScores, recordHighScore, type HighScore } from "./game/highscores";
 import { GameAudio } from "./audio/audio";
@@ -186,7 +187,10 @@ function frame(now: number): void {
     scores = recorded.scores;
     lastNewBest = recorded.newBest;
     const title = game.crashCause === "fuel" ? "OUT OF FUEL" : game.crashCause === "shot" ? "SHOT DOWN" : "CRASHED";
-    screens.showCrash(`Distance ${distance}   Score ${score}`, title, scores, lastNewBest);
+    const b = breakdown(game.awards, game.distance);
+    screens.showCrash(`Distance ${distance}   Score ${score}`, title, scores, lastNewBest, [
+      `Distance ${b.distance}  ·  Destroyed ${b.destroyed}  ·  Combo ${b.combo}  ·  Speed ${b.speed}`,
+    ]);
   }
   for (const o of game.objects) {
     if (o.destroyed && !seenDestroyed.has(o.id)) {
@@ -230,7 +234,7 @@ function frame(now: number): void {
     window.location.reload();
   }
   hud.setVisible(screen === "playing" || screen === "paused");
-  hud.update(game.distance, game.bonus, game.fuel, game.health);
+  hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);

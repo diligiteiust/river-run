@@ -48,6 +48,7 @@ export class Screens {
     this.crash.innerHTML =
       '<div class="title" style="font-size:56px;font-weight:700;letter-spacing:2px">CRASHED</div>' +
       '<div class="stats" style="font-size:24px;margin-top:12px"></div>' +
+      '<div class="breakdown" style="font-size:17px;margin-top:6px;line-height:1.45;opacity:0.92"></div>' +
       '<div class="newbest" style="font-size:22px;margin-top:8px;color:#ffe27a;display:none">New high score!</div>' +
       '<div style="margin-top:16px;font-size:20px;font-weight:600">HIGH SCORES</div>' +
       '<div class="scores" style="font-size:18px;margin-top:6px;line-height:1.5"></div>' +
@@ -77,9 +78,10 @@ export class Screens {
     this.show(this.pause);
   }
 
-  showCrash(stats = "", title = "CRASHED", scores: HighScore[] = [], newBest = false): void {
+  showCrash(stats = "", title = "CRASHED", scores: HighScore[] = [], newBest = false, breakdown: string[] = []): void {
     (this.crash.querySelector(".title") as HTMLDivElement).textContent = title;
     (this.crash.querySelector(".stats") as HTMLDivElement).textContent = stats;
+    (this.crash.querySelector(".breakdown") as HTMLDivElement).replaceChildren(...breakdown.map((line) => { const d = document.createElement("div"); d.textContent = line; return d; }));
     (this.crash.querySelector(".scores") as HTMLDivElement).innerHTML = scoresHtml(scores);
     (this.crash.querySelector(".newbest") as HTMLDivElement).style.display = newBest ? "block" : "none";
     this.show(this.crash);
