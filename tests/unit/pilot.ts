@@ -51,7 +51,6 @@ export function pilot(g: GameState): Controls {
       const depotAhead = g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < o.d);
       const s = riverSlice(g.distance);
       const aim = Math.max(s.left + JET_HALF_WIDTH + 0.5, Math.min(s.right - JET_HALF_WIDTH - 0.5, o.x));
-      const diff = aim - g.jet.x;
       const aim2 = avoidShots(g, aim);
       const diff2 = aim2 - g.jet.x;
       return { ...none, left: diff2 < -0.25, right: diff2 > 0.25, fire: !depotAhead && Math.abs(o.x - g.jet.x) < o.halfWidth + 1.2 };
