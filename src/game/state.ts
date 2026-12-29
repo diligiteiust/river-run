@@ -3,7 +3,7 @@ import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { boatsBetween, moveBoats } from "./moving";
-import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
+import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, ENEMY_TELEGRAPH, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
 
 export const HEALTH_MAX = 100;
@@ -123,15 +123,30 @@ function updateFuel(state: GameState, dt: number): void {
   }
 }
 
-/** Enemies ahead fire at the jet's current lateral position; shots then fly straight toward the jet. */
+/** Enemies ahead warn, lock their aim, then fire. Shots fly straight toward that locked position. */
 function updateEnemyFire(state: GameState, dt: number): void {
   for (const o of state.objects) {
-    if (o.kind !== "enemy" || o.destroyed) continue;
+    if (o.kind !== "enemy" || o.destroyed) {
+      if (o.kind === "enemy") o.telegraphing = false;
+      continue;
+    }
     o.fireCooldown = (o.fireCooldown ?? 0) - dt;
     const gap = o.d - state.distance;
-    if (o.fireCooldown <= 0 && gap > 25 && gap < ENEMY_FIRE_RANGE) {
-      state.enemyShots.push({ x: state.jet.x, d: o.d - o.halfLength - 1 });
+    const inRange = gap > 25 && gap < ENEMY_FIRE_RANGE;
+    if (!inRange) {
+      o.telegraphing = false;
+      continue;
+    }
+    if (o.fireCooldown <= ENEMY_TELEGRAPH && o.fireCooldown > 0 && !o.telegraphing) {
+      o.telegraphing = true;
+      o.aimX = state.jet.x;
+    }
+    if (o.fireCooldown <= 0) {
+      const aim = o.aimX ?? state.jet.x;
+      state.enemyShots.push({ x: aim, d: o.d - o.halfLength - 1 });
       o.fireCooldown = ENEMY_FIRE_INTERVAL;
+      o.telegraphing = false;
+      o.aimX = undefined;
     }
   }
   for (const shot of state.enemyShots) shot.d -= ENEMY_SHOT_SPEED * dt;

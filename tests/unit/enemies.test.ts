@@ -129,3 +129,83 @@ describe("shooting enemies", () => {
     expect(g.enemyShots.length).toBe(0);
   });
 });
+
+describe("enemy shot timing", () => {
+  const idle = { left: false, right: false, faster: false, slower: false, fire: false };
+
+  function enemyAhead(gap: number, cooldown: number) {
+    const enemy = { ...enemyAt(0)!, d: gap, fireCooldown: cooldown, telegraphing: false };
+    return enemy;
+  }
+
+  function follow(g: ReturnType<typeof newGame>, offset: number) {
+    const target = riverSlice(g.distance + 6).center + offset;
+    const diff = target - g.jet.x;
+    return { ...idle, left: diff < -0.2, right: diff > 0.2 };
+  }
+
+  it("warns before firing and locks the aim during the warning", () => {
+    const g = newGame();
+    const enemy = enemyAhead(100, 1.2);
+    g.objects = [enemy];
+    let warned = false;
+    let locked = 0;
+    for (let i = 0; i < 60 * 3 && g.enemyShots.length === 0 && g.phase === "flying"; i++) {
+      stepGame(g, follow(g, 0), 1 / 60);
+      if (enemy.telegraphing) {
+        warned = true;
+        expect(g.enemyShots.length).toBe(0);
+        if (!locked) locked = enemy.aimX ?? 0;
+        expect(enemy.aimX).toBeCloseTo(locked, 5);
+      }
+    }
+    expect(g.phase).toBe("flying");
+    expect(warned).toBe(true);
+    expect(g.enemyShots.length).toBe(1);
+    expect(g.enemyShots[0].x).toBeCloseTo(locked, 5);
+  });
+
+  it("moves enemy shots toward the jet and drops them after they pass", () => {
+    const g = newGame();
+    g.enemyShots.push({ x: g.jet.x + 14, d: g.distance + 30 });
+    const before = g.enemyShots[0].d;
+    stepGame(g, idle, 1 / 60);
+    expect(g.enemyShots[0].d).toBeLessThan(before);
+    for (let i = 0; i < 60 * 4 && g.phase === "flying"; i++) stepGame(g, follow(g, 0), 1 / 60);
+    expect(g.enemyShots.length).toBe(0);
+    expect(g.health).toBe(HEALTH_MAX);
+  });
+
+  it("lets the jet dodge a telegraphed shot at normal speed", () => {
+    const g = newGame();
+    const enemy = enemyAhead(75, 1.0);
+    g.objects = [enemy];
+    let dodging = false;
+    let sawShot = false;
+    let escapeX = 0;
+    for (let i = 0; i < 60 * 8 && g.phase === "flying"; i++) {
+      if (enemy.telegraphing && !dodging) {
+        dodging = true;
+        const aim = enemy.aimX ?? g.jet.x;
+        const lane = riverSlice(g.distance);
+        const left = aim - 8;
+        const right = aim + 8;
+        const margin = JET_HALF_WIDTH + 1.2;
+        const leftOk = left > lane.left + margin && left > riverSlice(g.distance + 40).left + margin;
+        const rightOk = right < lane.right - margin && right < riverSlice(g.distance + 40).right - margin;
+        escapeX = rightOk ? right : leftOk ? left : lane.right - margin;
+      }
+      if (g.enemyShots.length) sawShot = true;
+      const laneNow = riverSlice(g.distance);
+      const safeLo = laneNow.left + JET_HALF_WIDTH + 0.8;
+      const safeHi = laneNow.right - JET_HALF_WIDTH - 0.8;
+      const target = dodging ? Math.max(safeLo, Math.min(safeHi, escapeX)) : riverSlice(g.distance + 6).center;
+      const diff = target - g.jet.x;
+      stepGame(g, { ...idle, left: diff < -0.2, right: diff > 0.2 }, 1 / 60);
+      if (sawShot && g.enemyShots.length === 0) break;
+    }
+    expect(sawShot).toBe(true);
+    expect(g.health).toBe(HEALTH_MAX);
+    expect(g.phase).toBe("flying");
+  });
+});

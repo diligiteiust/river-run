@@ -20,6 +20,10 @@ export interface RiverObject {
   vx?: number;
   /** Seconds until this enemy can fire again. */
   fireCooldown?: number;
+  /** True while the enemy is warning that it is about to fire. */
+  telegraphing?: boolean;
+  /** Lateral aim locked when the warning starts. */
+  aimX?: number;
 }
 
 export const FIRST_OBSTACLE = 350; // clear river at the start of a flight
