@@ -14,7 +14,7 @@ Web browser game, no install. Target: current desktop Chrome, Safari, and Firefo
 
 ## Key features
 
-Built (Phase 3, playable locally, not released):
+Built (Phase 4, playable locally, not released):
 
 - 3D flight in a jet over a winding river with turns and banks
 - Steer left and right, and speed up or slow down, with the keyboard
@@ -26,10 +26,12 @@ Built (Phase 3, playable locally, not released):
 - Fuel gauge that drains over time; fly over a fuel depot to refuel; running out ends the flight with an OUT OF FUEL screen
 - Shooting a fuel depot gives points, but the depot is then gone
 - Moving boats appear further along, from about distance 2000, and cross the river; dodge them or shoot them for points
+- Enemies appear further along, from about distance 3700, flash yellow before firing, and shoot toward where the jet was when the warning started
+- Health bar starts at 100; each enemy hit takes 10%, and zero health ends the flight with SHOT DOWN. Bank, obstacle, and fuel crashes still end the flight immediately. Health resets on restart; there are no health pickups
+- Shoot enemies to destroy them and add points
 
 Planned:
 
-- Enemies that shoot at the jet; dodge their fire and shoot back
 - Later polish: better graphics, sound, menus, and high scores
 
 ## Pricing / links
@@ -42,4 +44,4 @@ No screenshots saved in the repo yet. All visuals are original, built from simpl
 
 ## Latest release highlights
 
-No public release yet. Phase 3 is built (2026-12-28): fly a 3D jet over a scrolling, winding river, dodge or shoot rocks and ships, face a harder river the further you fly, manage fuel by flying over depots, and later dodge or shoot boats that cross the river.
+No public release yet. Phase 4 is built (2026-12-28): fly a 3D jet over a scrolling, winding river, dodge or shoot rocks and ships, face a harder river the further you fly, manage fuel by flying over depots, dodge or shoot boats that cross the river, and later dodge enemy fire or shoot the enemies. Enemy hits drain a 100-point health bar, and the flight ends with SHOT DOWN when health reaches zero.
