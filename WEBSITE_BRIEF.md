@@ -47,6 +47,7 @@ Released on the Diligite Iustitiam website (repo diligiteiust/mainwebsite), with
 - Play online: https://diligiteiustitiam.world/river-run/
 - Intro page: https://diligiteiustitiam.world/games/
 - GitHub: https://github.com/diligiteiust/river-run
+- How the game was created: https://youtu.be/WBadPSxN2Lw
 
 ## Screenshots / assets
 
