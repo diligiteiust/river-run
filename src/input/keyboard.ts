@@ -1,26 +1,30 @@
 import type { Controls } from "../game/jet";
 
-export type KeyAction = "restart" | "pause" | "mute" | "menu" | "start";
+export type KeyAction = "restart" | "pause" | "mute" | "start";
 
 /** Keyboard state mapped to game actions. Arrow keys or WASD; R, Enter, or Space restart. */
 export class Keyboard {
   private down = new Set<string>();
   private pressed: KeyAction[] = [];
 
-  constructor(target: Window = window) {
+  constructor(target: Window = window, private isPlaying: () => boolean = () => false) {
     target.addEventListener("keydown", (e) => {
       const k = e as KeyboardEvent;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(k.code)) k.preventDefault();
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(k.code) || (k.code === "Enter" && this.isPlaying())) k.preventDefault();
       if (!k.repeat) {
         if (["KeyR", "Enter", "Space"].includes(k.code)) this.pressed.push("restart");
         if (k.code === "Enter" || k.code === "Space") this.pressed.push("start");
         if (k.code === "KeyP" || k.code === "Escape") this.pressed.push("pause");
         if (k.code === "KeyM") this.pressed.push("mute");
-        if (k.code === "Escape") this.pressed.push("menu");
       }
       this.down.add(k.code);
     });
-    target.addEventListener("keyup", (e) => this.down.delete((e as KeyboardEvent).code));
+    target.addEventListener("keyup", (e) => {
+      const k = e as KeyboardEvent;
+      // Space activates a focused button on keyup.
+      if (k.code === "Space" || (k.code === "Enter" && this.isPlaying())) k.preventDefault();
+      this.down.delete(k.code);
+    });
     target.addEventListener("blur", () => this.down.clear());
   }
 

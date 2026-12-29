@@ -2,7 +2,7 @@
 
 export type Screen = "menu" | "playing" | "paused" | "over";
 
-export type FlowAction = "start" | "pause" | "resume" | "menu" | "restart" | "crashed";
+export type FlowAction = "start" | "pause" | "resume" | "menu" | "restart" | "crashed" | "fire";
 
 export function nextScreen(screen: Screen, action: FlowAction): Screen {
   switch (action) {
@@ -16,6 +16,8 @@ export function nextScreen(screen: Screen, action: FlowAction): Screen {
       return screen === "over" || screen === "paused" ? "menu" : screen;
     case "restart":
       return screen === "over" ? "playing" : screen;
+    case "fire":
+      return screen;
     case "crashed":
       return screen === "playing" ? "over" : screen;
   }

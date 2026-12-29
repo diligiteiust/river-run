@@ -56,24 +56,25 @@ export class Screens {
       '<div style="font-size:18px;margin-top:8px">R, Enter, or Space to fly again</div>';
     root.appendChild(this.crash);
 
-    this.menu.querySelector(".start")!.addEventListener("click", actions.start);
-    this.pause.querySelector(".resume")!.addEventListener("click", actions.resume);
-    this.pause.querySelector(".menu")!.addEventListener("click", actions.menu);
-    this.crash.querySelector(".again")!.addEventListener("click", actions.restart);
-    this.crash.querySelector(".menu")!.addEventListener("click", actions.menu);
+    const bind = (panelEl: HTMLDivElement, selector: string, action: () => void) => {
+      panelEl.querySelector(selector)!.addEventListener("click", () => {
+        if (panelEl.style.display !== "none") action();
+      });
+    };
+    bind(this.menu, ".start", actions.start);
+    bind(this.pause, ".resume", actions.resume);
+    bind(this.pause, ".menu", actions.menu);
+    bind(this.crash, ".again", actions.restart);
+    bind(this.crash, ".menu", actions.menu);
   }
 
   showMenu(scores: HighScore[]): void {
     (this.menu.querySelector(".scores") as HTMLDivElement).innerHTML = scoresHtml(scores);
-    this.menu.style.display = "flex";
-    this.pause.style.display = "none";
-    this.crash.style.display = "none";
+    this.show(this.menu);
   }
 
   showPause(): void {
-    this.pause.style.display = "flex";
-    this.menu.style.display = "none";
-    this.crash.style.display = "none";
+    this.show(this.pause);
   }
 
   showCrash(stats = "", title = "CRASHED", scores: HighScore[] = [], newBest = false): void {
@@ -81,14 +82,23 @@ export class Screens {
     (this.crash.querySelector(".stats") as HTMLDivElement).textContent = stats;
     (this.crash.querySelector(".scores") as HTMLDivElement).innerHTML = scoresHtml(scores);
     (this.crash.querySelector(".newbest") as HTMLDivElement).style.display = newBest ? "block" : "none";
-    this.crash.style.display = "flex";
-    this.menu.style.display = "none";
-    this.pause.style.display = "none";
+    this.show(this.crash);
   }
 
   hide(): void {
-    this.crash.style.display = "none";
-    this.menu.style.display = "none";
-    this.pause.style.display = "none";
+    this.show(null);
+  }
+
+  private show(active: HTMLDivElement | null): void {
+    for (const el of [this.menu, this.pause, this.crash]) {
+      const visible = el === active;
+      if (!visible) {
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && el.contains(focused)) focused.blur();
+      }
+      el.style.display = visible ? "flex" : "none";
+      el.inert = !visible;
+      for (const b of el.querySelectorAll("button")) b.disabled = !visible;
+    }
   }
 }

@@ -25,7 +25,8 @@ const shotsView = new ShotsView(river.group);
 const enemyShotsView = new EnemyShotsView(river.group);
 const particles = new Particles(river.group);
 let seenDestroyed = new Set<number>();
-const keyboard = new Keyboard();
+let screen: Screen = "menu";
+const keyboard = new Keyboard(window, () => screen === "playing");
 const ui = document.getElementById("ui")!;
 const hud = new Hud(ui);
 const hint = document.createElement("div");
@@ -34,12 +35,12 @@ hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow dow
 ui.appendChild(hint);
 
 let game = newGame();
-let screen: Screen = "menu";
 let last = performance.now();
 let accumulator = 0;
 let roll = 0;
 let crashTime = 0;
 let tabHidden = document.hidden;
+let devUpdatePending = false;
 let scores: HighScore[] = loadHighScores(safeStorage());
 let lastNewBest = false;
 const audio = new GameAudio(safeStorage());
@@ -55,7 +56,7 @@ function refreshMute(): void {
   muteBtn.title = audio.muted ? "Unmute (M)" : "Mute (M)";
 }
 refreshMute();
-muteBtn.addEventListener("click", () => { audio.unlock(); audio.toggleMute(); refreshMute(); });
+muteBtn.addEventListener("click", () => { audio.unlock(); audio.toggleMute(); refreshMute(); muteBtn.blur(); });
 ui.appendChild(muteBtn);
 
 function unlockAudio(): void {
@@ -97,6 +98,7 @@ function beginFlight(): void {
 }
 
 function goMenu(): void {
+  if (screen === "menu" || nextScreen(screen, "menu") !== "menu") return;
   screen = "menu";
   audio.stopMusic();
   game = newGame();
@@ -109,7 +111,7 @@ function goMenu(): void {
 const screens = new Screens(ui, {
   start: () => { if (screen === "menu") beginFlight(); },
   resume: () => { if (screen === "paused") { screen = "playing"; screens.hide(); last = performance.now(); } },
-  menu: () => { if (screen === "paused" || screen === "over") goMenu(); },
+  menu: () => goMenu(),
   restart: () => { if (screen === "over") beginFlight(); },
 });
 screens.showMenu(scores);
@@ -210,11 +212,19 @@ function frame(now: number): void {
     exhaust.scale.setScalar(0.6 + (game.jet.speed / 48) * 0.8);
   }
 
+  if (devUpdatePending && screen === "menu") {
+    devUpdatePending = false;
+    window.location.reload();
+  }
   hud.setVisible(screen === "playing" || screen === "paused");
   hud.update(game.distance, game.bonus, game.fuel, game.health);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);
+}
+if (import.meta.hot) {
+  // Source edits would restart the dev page; wait until the player is on the start menu.
+  import.meta.hot.on("river-run:update", () => { devUpdatePending = true; });
 }
 river.update(0);
 requestAnimationFrame(frame);
