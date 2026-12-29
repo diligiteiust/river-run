@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIRST_ENEMY, enemiesBetween, enemyAt } from "../../src/game/enemies";
+import { ENEMY_POINTS, FIRST_ENEMY, enemiesBetween, enemyAt } from "../../src/game/enemies";
 import { FIRST_MOVING } from "../../src/game/moving";
 import { ENEMY_HIT_DAMAGE, HEALTH_MAX, newGame, restart, stepGame } from "../../src/game/state";
 import { riverSlice } from "../../src/game/river";
@@ -99,5 +99,33 @@ describe("health", () => {
     }
     expect(g.crashCause).toBe("bank");
     expect(g.health).toBe(HEALTH_MAX);
+  });
+});
+
+describe("shooting enemies", () => {
+  it("destroys an enemy and adds its points", () => {
+    const g = newGame();
+    const enemy = enemyAt(0)!;
+    g.distance = enemy.d - 6.2;
+    const lane = riverSlice(g.distance);
+    g.jet.x = lane.right - 3.4;
+    g.objects = [enemy];
+    for (let i = 0; i < 60 * 3 && !enemy.destroyed && g.phase === "flying"; i++) {
+      const diff = enemy.x - g.jet.x;
+      stepGame(g, { left: diff < -0.15, right: diff > 0.15, faster: false, slower: false, fire: true }, 1 / 60);
+    }
+    expect(enemy.destroyed).toBe(true);
+    expect(g.bonus).toBeGreaterThanOrEqual(ENEMY_POINTS);
+  });
+
+  it("stops an enemy from firing after it is destroyed", () => {
+    const g = newGame();
+    const enemy = enemyAt(0)!;
+    enemy.destroyed = true;
+    g.distance = enemy.d - 80;
+    g.jet.x = riverSlice(g.distance).center;
+    g.objects = [enemy];
+    for (let i = 0; i < 60 * 2; i++) stepGame(g, pilot(g), 1 / 60);
+    expect(g.enemyShots.length).toBe(0);
   });
 });
