@@ -13,8 +13,8 @@ describe("moving obstacles", () => {
   it("moves boats sideways and keeps them inside the banks", () => {
     const boat = boatAt(0)!;
     const start = boat.x;
-    for (let i = 0; i < 60 * 8; i++) moveBoats([boat], 1 / 60);
-    expect(boat.x).not.toBeCloseTo(start, 1);
+    moveBoats([boat], 0.5);
+    expect(Math.abs(boat.x - start)).toBeGreaterThan(1);
     for (let i = 0; i < 60 * 30; i++) {
       moveBoats([boat], 1 / 60);
       const s = riverSlice(boat.d);
@@ -40,5 +40,43 @@ describe("moving obstacles", () => {
     }
     expect(seen).toBe(true);
     expect(moved).toBe(true);
+  });
+});
+
+describe("moving obstacle collisions", () => {
+  function withBoat() {
+    const g = newGame();
+    const boat = boatAt(0)!;
+    g.distance = boat.d - 18;
+    g.jet.x = boat.x;
+    g.objects = [boat];
+    return { g, boat };
+  }
+
+  it("crashes when the jet hits a moving boat", () => {
+    const { g, boat } = withBoat();
+    for (let i = 0; i < 60 * 4 && g.phase === "flying"; i++) {
+      const diff = boat.x - g.jet.x;
+      stepGame(g, { left: diff < -0.15, right: diff > 0.15, faster: false, slower: false, fire: false }, 1 / 60);
+    }
+    expect(g.phase).toBe("crashed");
+    expect(g.crashCause).toBe("obstacle");
+    expect(Math.abs(g.distance - boat.d)).toBeLessThan(boat.halfLength + 4);
+  });
+
+  it("lets the jet pass when it steers clear of a moving boat", () => {
+    const { g, boat } = withBoat();
+    const startSlice = riverSlice(g.distance);
+    g.jet.x = startSlice.center;
+    for (let i = 0; i < 60 * 5 && g.phase === "flying"; i++) {
+      const s = riverSlice(g.distance);
+      // This boat starts on the left and moves right, so the left bank is the side it leaves.
+      const target = s.left + 3.8;
+      const diff = target - g.jet.x;
+      stepGame(g, { left: diff < -0.2, right: diff > 0.2, faster: false, slower: true, fire: false }, 1 / 60);
+      if (g.distance > boat.d + boat.halfLength + 4) break;
+    }
+    expect(g.phase).toBe("flying");
+    expect(g.distance).toBeGreaterThan(boat.d);
   });
 });
