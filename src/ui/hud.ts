@@ -14,6 +14,8 @@ export class Hud {
   private checkpoint: HTMLDivElement;
   private popup: HTMLDivElement;
   private status: HTMLDivElement;
+  private bossBox: HTMLDivElement;
+  private bossBar: HTMLDivElement;
 
   constructor(root: HTMLElement) {
 
@@ -66,6 +68,18 @@ export class Hud {
     root.appendChild(status);
     this.parts.push(status);
     this.status = status;
+    const bossBox = document.createElement("div");
+    bossBox.style.cssText =
+      "position:absolute;top:116px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;" +
+      "font-size:18px;font-weight:800;letter-spacing:1px;color:#ff8080;text-shadow:0 2px 4px rgba(0,0,0,0.8)";
+    bossBox.innerHTML =
+      '<span>BOSS</span><div style="width:280px;height:16px;border:2px solid #ff6060;border-radius:4px;background:rgba(0,0,0,0.5);overflow:hidden">' +
+      '<div class="boss" style="height:100%;width:100%;background:#e83030"></div></div>';
+    root.appendChild(bossBox);
+    this.parts.push(bossBox);
+    this.bossBox = bossBox;
+    this.bossBar = bossBox.querySelector(".boss")!;
+
     this.distance = bar.querySelector(".d")!;
     this.score = bar.querySelector(".s")!;
   }
@@ -74,7 +88,7 @@ export class Hud {
     for (const el of this.parts) el.style.visibility = visible ? "visible" : "hidden";
   }
 
-  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX, awards?: Awards, shield = false, spreadTime = 0): void {
+  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX, awards?: Awards, shield = false, spreadTime = 0, bossActive = false, bossHp = 0, bossMaxHp = 0): void {
     this.distance.textContent = String(displayDistance(distance));
     this.score.textContent = String(scoreFor(distance, bonus));
     const frac = Math.max(0, fuel / FUEL_MAX);
@@ -100,5 +114,7 @@ export class Hud {
     if (shield) tags.push("SHIELD");
     if (spreadTime > 0) tags.push("SPREAD " + spreadTime.toFixed(1) + "s");
     this.status.textContent = tags.join("   ");
+    this.bossBox.style.display = bossActive ? "flex" : "none";
+    if (bossActive && bossMaxHp > 0) this.bossBar.style.width = Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100)).toFixed(1) + "%";
   }
 }

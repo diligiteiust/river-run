@@ -4,6 +4,7 @@ import { riverSlice } from "./river";
 import { hash01 } from "./random";
 import { nearIsland } from "./islands";
 import { nearBridge } from "./bridges";
+import { nearBoss } from "./boss";
 import { depotsBetween, type RiverObject } from "./spawner";
 import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
@@ -25,7 +26,7 @@ export interface EnemyShot {
 export function enemyAt(n: number): RiverObject | null {
   if (n < 0) return null;
   const d = FIRST_ENEMY + n * ENEMY_SPACING;
-  if (nearIsland(d) || nearBridge(d)) return null;
+  if (nearIsland(d) || nearBridge(d) || nearBoss(d)) return null;
   if (depotsBetween(d - 40, d + 40).length) return null;
   const s = riverSlice(d);
   const halfWidth = 2.8;

@@ -165,6 +165,34 @@ const bridgePierMat = flat(0x7c7872, 0.9);
 const bridgeWarnMat = flat(0xf2c230, 0.5);
 const hitFlashMat = new THREE.MeshStandardMaterial({ color: 0xfff0a0, emissive: 0xffb830, emissiveIntensity: 0.9, roughness: 0.3 });
 
+const bossHullMat = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, roughness: 0.5, metalness: 0.35 });
+const bossTrimMat = new THREE.MeshStandardMaterial({ color: 0xb82424, roughness: 0.45 });
+const bossCoreMat = new THREE.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xd03800, emissiveIntensity: 0.6, roughness: 0.3 });
+
+function createBoss(o: RiverObject): THREE.Object3D {
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 2, 2.2, o.halfLength * 2), bossHullMat);
+  hull.position.y = 1.1;
+  g.add(hull);
+  const bow = new THREE.Mesh(new THREE.BoxGeometry(o.halfWidth * 1.4, 1.5, 2.2), bossTrimMat);
+  bow.position.set(0, 1.2, o.halfLength + 0.6);
+  g.add(bow);
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 3.2), bossHullMat);
+  tower.position.set(0, 3.4, -0.8);
+  g.add(tower);
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), bossCoreMat);
+  core.name = "core";
+  core.position.set(0, 3.6, 1.2);
+  g.add(core);
+  for (const [name, sx] of [["turretL", -2.6], ["turretR", 2.6]] as const) {
+    const turret = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.3, 2.8), bossTrimMat);
+    turret.name = name;
+    turret.position.set(sx, 2.6, 2.2);
+    g.add(turret);
+  }
+  return g;
+}
+
 function createBridge(o: RiverObject): THREE.Object3D {
   const g = new THREE.Group();
   const span = o.halfWidth * 2 + 4;
@@ -229,7 +257,7 @@ export class ObjectsView {
       seen.add(o.id);
       let m = this.meshes.get(o.id);
       if (!m) {
-        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : o.kind === "boat" ? createBoat(o) : o.kind === "enemy" ? createEnemy(o) : o.kind === "bridge" ? createBridge(o) : createShip(o);
+        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : o.kind === "boat" ? createBoat(o) : o.kind === "enemy" ? createEnemy(o) : o.kind === "bridge" ? createBridge(o) : o.kind === "boss" ? createBoss(o) : createShip(o);
         this.meshes.set(o.id, m);
         this.parent.add(m);
       }
@@ -242,6 +270,14 @@ export class ObjectsView {
       if (o.kind === "bridge") {
         const core = m.getObjectByName("core") as THREE.Mesh | undefined;
         if (core) core.material = (o.hitFlash ?? 0) > 0 ? hitFlashMat : bridgeWarnMat;
+      }
+      if (o.kind === "boss") {
+        const core = m.getObjectByName("core") as THREE.Mesh | undefined;
+        if (core) core.material = (o.hitFlash ?? 0) > 0 ? hitFlashMat : bossCoreMat;
+        for (const tn of ["turretL", "turretR"]) {
+          const t = m.getObjectByName(tn) as THREE.Mesh | undefined;
+          if (t) t.material = o.telegraphing ? telegraphMat : bossTrimMat;
+        }
       }
     }
     for (const [id, m] of this.meshes) {

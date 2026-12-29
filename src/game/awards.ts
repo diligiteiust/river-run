@@ -43,8 +43,8 @@ function popup(a: Awards, text: string): void {
 }
 
 /** Advance timers by one flight step and award a checkpoint when the jet reaches the next mark. */
-export function updateAwards(a: Awards, distance: number, dt: number): void {
-  a.segmentTime += dt;
+export function updateAwards(a: Awards, distance: number, dt: number, pauseSegment = false): void {
+  if (!pauseSegment) a.segmentTime += dt;
   if (a.comboTime > 0) {
     a.comboTime -= dt;
     if (a.comboTime <= 0) a.combo = 0;

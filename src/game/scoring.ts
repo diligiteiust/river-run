@@ -16,7 +16,7 @@ export function displayDistance(distance: number): number {
 }
 
 /** Points for destroying each kind of object. */
-export const DESTROY_POINTS = { rock: 100, ship: 200, boat: 300, enemy: 400, depot: 50, bridge: 500 } as const;
+export const DESTROY_POINTS = { rock: 100, ship: 200, boat: 300, enemy: 400, depot: 50, bridge: 500, boss: 1500 } as const;
 
 /** Combo: destroying objects in a row. The second kill in a row adds 25, the third 50, and so on. */
 export const COMBO_STEP = 25;

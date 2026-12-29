@@ -247,7 +247,7 @@ function frame(now: number): void {
     window.location.reload();
   }
   hud.setVisible(screen === "playing" || screen === "paused");
-  hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards, game.shield, game.spreadTime);
+  hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards, game.shield, game.spreadTime, game.bossActive, game.bossHp, game.bossMaxHp);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);

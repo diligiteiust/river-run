@@ -4,6 +4,7 @@ import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { bridgesBetween } from "./bridges";
+import { BOSS_ENGAGE_DISTANCE, BOSS_HP, bossesBetween, updateBoss } from "./boss";
 import { boatsBetween, moveBoats } from "./moving";
 import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, ENEMY_TELEGRAPH, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
@@ -40,10 +41,13 @@ export interface GameState {
   shield: boolean;
   shieldInvuln: number;
   spreadTime: number;
+  bossActive: boolean;
+  bossHp: number;
+  bossMaxHp: number;
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards(), powerUps: [], shield: false, shieldInvuln: 0, spreadTime: 0 };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards(), powerUps: [], shield: false, shieldInvuln: 0, spreadTime: 0, bossActive: false, bossHp: 0, bossMaxHp: 0 };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
@@ -51,8 +55,11 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   if (state.phase !== "flying") return;
   state.spreadTime = Math.max(0, state.spreadTime - dt);
   state.shieldInvuln = Math.max(0, state.shieldInvuln - dt);
-  state.distance += updateJet(state.jet, controls, dt);
-  updateAwards(state.awards, state.distance, dt);
+  const activeBoss = state.objects.find((o) => o.kind === "boss" && !o.destroyed && state.distance >= o.d - BOSS_ENGAGE_DISTANCE);
+  state.bossActive = Boolean(activeBoss);
+  const fwd = updateJet(state.jet, controls, dt);
+  if (!activeBoss) state.distance += fwd;
+  updateAwards(state.awards, state.distance, dt, Boolean(activeBoss));
   state.bonus = bonusPoints(state.awards);
   if (hitsBank(state.jet.x, state.distance) || hitsIsland(state.jet.x, state.distance, riverCenter(state.distance))) {
     state.phase = "crashed";
@@ -62,6 +69,7 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   updateObjects(state);
   updatePowerUps(state);
   moveBoats(state.objects, dt);
+  if (activeBoss && !activeBoss.destroyed) updateBoss(activeBoss, state.enemyShots, dt);
   updateShots(state, controls.fire, dt);
   updateEnemyFire(state, dt);
   applyEnemyHits(state);
@@ -109,6 +117,9 @@ function updateObjects(state: GameState): void {
   for (const o of bridgesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
+  for (const o of bossesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+    if (!known.has(o.id)) state.objects.push(o);
+  }
   state.objects = state.objects.filter((o) => o.d >= state.distance - BEHIND);
 }
 
@@ -140,6 +151,7 @@ function updateShots(state: GameState, fire: boolean, dt: number): void {
         } else {
           o.destroyed = true;
           recordDestroy(state.awards, o.kind);
+          if (o.kind === "boss") addPopup(state.awards, "BOSS DEFEATED +1500");
           state.bonus = bonusPoints(state.awards);
         }
         break;
@@ -148,11 +160,15 @@ function updateShots(state: GameState, fire: boolean, dt: number): void {
   }
   for (const o of state.objects) if (o.hitFlash && o.hitFlash > 0) o.hitFlash = Math.max(0, o.hitFlash - dt);
   state.shots = state.shots.filter((shot) => shot.d !== Infinity && shot.d < state.distance + SHOT_RANGE);
+  const bossNow = state.objects.find((o) => o.kind === "boss" && !o.destroyed && state.distance >= o.d - BOSS_ENGAGE_DISTANCE);
+  state.bossActive = Boolean(bossNow);
+  state.bossHp = bossNow ? (bossNow.hp ?? 0) : 0;
+  state.bossMaxHp = bossNow ? (bossNow.maxHp ?? BOSS_HP) : 0;
 }
 
 /** Fuel drains over time; flying over a depot refuels; running out ends the flight. */
 function updateFuel(state: GameState, dt: number): void {
-  state.fuel = drainFuel(state.fuel, dt);
+  if (!state.bossActive) state.fuel = drainFuel(state.fuel, dt);
   for (const o of state.objects) {
     if (o.kind === "depot" && !o.destroyed && overlapsObject(state.jet.x, state.distance, o)) {
       state.fuel = refuel(state.fuel, dt);

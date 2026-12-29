@@ -42,6 +42,26 @@ function avoidShots(g: GameState, target: number): number {
 
 /** Test pilot: follow the river center, and pass each upcoming obstacle on its wider side. */
 export function pilot(g: GameState): Controls {
+  if (g.bossActive) {
+    const boss = g.objects.find((o) => o.kind === "boss" && !o.destroyed);
+    const here = riverSlice(g.distance);
+    let target = boss ? boss.x : here.center;
+    target = Math.max(here.left + JET_HALF_WIDTH + 0.6, Math.min(here.right - JET_HALF_WIDTH - 0.6, target));
+    const shot = g.enemyShots
+      .filter((sh) => sh.d > g.distance - 2 && sh.d - g.distance < 42)
+      .sort((a, b) => a.d - b.d)[0];
+    if (shot && Math.abs(shot.x - g.jet.x) < 4.5) {
+      const left = shot.x - 5.5;
+      const right = shot.x + 5.5;
+      const opts = [left, right].filter((x) => x >= here.left + JET_HALF_WIDTH + 0.5 && x <= here.right - JET_HALF_WIDTH - 0.5);
+      if (opts.length) {
+        opts.sort((a, b) => Math.abs(a - g.jet.x) - Math.abs(b - g.jet.x));
+        target = opts[0];
+      }
+    }
+    const diff = target - g.jet.x;
+    return { ...none, left: diff < -0.3, right: diff > 0.3, fire: true };
+  }
   let target = riverSlice(g.distance + 8).center;
   const upcoming = g.objects
     .filter((o) => !o.destroyed && o.kind !== "depot" && o.d + o.halfLength + 3 > g.distance && o.d - g.distance < 120)
