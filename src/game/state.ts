@@ -4,7 +4,8 @@ import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { bridgesBetween } from "./bridges";
-import { BOSS_ENGAGE_DISTANCE, BOSS_HP, bossesBetween, updateBoss } from "./boss";
+import { BOSS_ENGAGE_DISTANCE, BOSS_FRONT_GAP, BOSS_HALF_LENGTH, BOSS_HP, bossesBetween, updateBoss } from "./boss";
+import { JET_HALF_LENGTH } from "./jet";
 import { boatsBetween, moveBoats } from "./moving";
 import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, ENEMY_TELEGRAPH, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
@@ -44,10 +45,14 @@ export interface GameState {
   bossActive: boolean;
   bossHp: number;
   bossMaxHp: number;
+  /** Back limit of the boss fight zone (where the fight started), or null outside a fight. */
+  bossAnchor: number | null;
+  /** Furthest distance reached; boss-zone moves do not change it, so score and distance stay steady. */
+  progress: number;
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards(), powerUps: [], shield: false, shieldInvuln: 0, spreadTime: 0, bossActive: false, bossHp: 0, bossMaxHp: 0 };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards(), powerUps: [], shield: false, shieldInvuln: 0, spreadTime: 0, bossActive: false, bossHp: 0, bossMaxHp: 0, bossAnchor: null, progress: 0 };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
@@ -57,9 +62,24 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   state.shieldInvuln = Math.max(0, state.shieldInvuln - dt);
   const activeBoss = state.objects.find((o) => o.kind === "boss" && !o.destroyed && state.distance >= o.d - BOSS_ENGAGE_DISTANCE);
   state.bossActive = Boolean(activeBoss);
+  const speedBefore = state.jet.speed;
   const fwd = updateJet(state.jet, controls, dt);
-  if (!activeBoss) state.distance += fwd;
-  updateAwards(state.awards, state.distance, dt, Boolean(activeBoss));
+  if (activeBoss) {
+    // Speed keys move the jet inside the fight zone; the flight speed itself is kept for after the fight.
+    state.jet.speed = speedBefore;
+    if (state.bossAnchor === null) {
+      state.bossAnchor = state.distance;
+      addPopup(state.awards, "BOSS! UP/DOWN OR W/S: MOVE FORWARD/BACK");
+    }
+    const dir = (controls.faster ? 1 : 0) - (controls.slower ? 1 : 0);
+    const front = activeBoss.d - BOSS_HALF_LENGTH - JET_HALF_LENGTH - BOSS_FRONT_GAP;
+    state.distance = Math.max(state.bossAnchor, Math.min(front, state.distance + dir * speedBefore * dt));
+  } else {
+    state.bossAnchor = null;
+    state.distance += fwd;
+  }
+  if (!activeBoss) state.progress = Math.max(state.progress, state.distance);
+  updateAwards(state.awards, state.progress, dt, Boolean(activeBoss));
   state.bonus = bonusPoints(state.awards);
   if (hitsBank(state.jet.x, state.distance) || hitsIsland(state.jet.x, state.distance, riverCenter(state.distance))) {
     state.phase = "crashed";
@@ -101,26 +121,28 @@ const BEHIND = 30;
 
 /** Bring in obstacles ahead of the jet and drop the ones far behind. */
 function updateObjects(state: GameState): void {
+  // During a boss fight the spawn window follows the furthest point reached, not zone moves.
+  const ref = state.bossAnchor ?? state.distance;
   const known = new Set(state.objects.map((o) => o.id));
-  for (const o of obstaclesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const o of obstaclesBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
-  for (const o of depotsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const o of depotsBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
-  for (const o of boatsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const o of boatsBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
-  for (const o of enemiesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const o of enemiesBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
-  for (const o of bridgesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const o of bridgesBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
-  for (const o of bossesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const o of bossesBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
-  state.objects = state.objects.filter((o) => o.d >= state.distance - BEHIND);
+  state.objects = state.objects.filter((o) => o.d >= ref - BEHIND);
 }
 
 /** Restart after a crash: a fresh flight from the beginning. */
@@ -233,8 +255,9 @@ function applyEnemyHits(state: GameState): void {
 }
 
 function updatePowerUps(state: GameState): void {
+  const ref = state.bossAnchor ?? state.distance;
   const known = new Set(state.powerUps.map((p) => p.id));
-  for (const p of powerUpsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+  for (const p of powerUpsBetween(ref - BEHIND, ref + AHEAD)) {
     if (!known.has(p.id)) state.powerUps.push(p);
   }
   for (const p of state.powerUps) {
@@ -253,5 +276,5 @@ function updatePowerUps(state: GameState): void {
       }
     }
   }
-  state.powerUps = state.powerUps.filter((p) => p.d >= state.distance - BEHIND);
+  state.powerUps = state.powerUps.filter((p) => p.d >= ref - BEHIND);
 }

@@ -69,7 +69,7 @@ The scenery is original low-poly 3D built in code. Pines, round oaks, tall popla
 - **Power-ups:** Shield (absorbs one hit or collision), Spread Shot (3-way shots for 10 seconds), and Repair Kit (+30 health).
 - **River islands:** Tree-covered low-poly islands split the river into two flyable channels while widening the banks around them.
 - **Bridges:** Span the full river and must be shot down (3 hits, 500 points); each hit flashes the center core.
-- **Boss encounters:** Armored dreadnought warships patrol the river and fire telegraphed twin-turret volleys (12 hits, 1500 points). Forward flight, fuel drain, and the speed checkpoint timer pause during the fight and resume on defeat.
+- **Boss encounters:** Armored dreadnought warships patrol the river and fire telegraphed twin-turret volleys (12 hits, 1500 points). During the fight the jet stays in a fight zone: Up/Down or W/S move it forward and back between the spot where the fight started and just short of the boss, and a short hint says so when the fight starts. Each boss is placed so that, from the start of the fight, straight shots can reach it and its shots can reach the jet, even around river bends. Fuel drain and the speed checkpoint timer pause during the fight, and moving inside the zone does not change the distance or score. Normal flight resumes on defeat.
 - **Changing time of day:** Smooth cycle through day, sunset, moonlit night, and dawn as distance increases, with a forward jet headlight keeping the river readable at night.
 
 ## Scoring

@@ -81,3 +81,5 @@ All visuals are original, built from simple 3D shapes in code (jet, river, banks
 - **Phase 5:** Start menu, pause, game-over screen, local top 5 high scores, original sound effects and music with mute, and steering that gets faster above cruise speed.
 - **Graphics upgrade:** Trees and houses line both banks, boats, ships, and enemies have more detailed models, and lighting, fog, water, and terrain are improved.
 - **Fixes:** Widened the river, matched bank collisions to the drawn wings, stopped development updates from ending flights mid-flight, made fuel depots smaller marked pads, and added a low-fuel warning.
+
+**Boss fix (2026-12-29, not yet on the live website):** Every boss is placed so it can be reached by straight shots from the start of the fight, and during a boss fight the speed keys move the jet forward and back inside the fight zone, so a boss behind a river bend can still be hit.

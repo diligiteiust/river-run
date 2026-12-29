@@ -192,13 +192,13 @@ function frame(now: number): void {
     audio.stopMusic();
     crashTime = now;
     screen = nextScreen(screen, "crashed");
-    const distance = displayDistance(game.distance);
-    const score = scoreFor(game.distance, game.bonus);
+    const distance = displayDistance(game.progress);
+    const score = scoreFor(game.progress, game.bonus);
     const recorded = recordHighScore(safeStorage(), { distance, score });
     scores = recorded.scores;
     lastNewBest = recorded.newBest;
     const title = game.crashCause === "fuel" ? "OUT OF FUEL" : game.crashCause === "shot" ? "SHOT DOWN" : "CRASHED";
-    const b = breakdown(game.awards, game.distance);
+    const b = breakdown(game.awards, game.progress);
     screens.showCrash(`Distance ${distance}   Score ${score}`, title, scores, lastNewBest, [
       `Distance ${b.distance}  ·  Destroyed ${b.destroyed}  ·  Combo ${b.combo}  ·  Speed ${b.speed}`,
     ]);
@@ -248,7 +248,7 @@ function frame(now: number): void {
     window.location.reload();
   }
   hud.setVisible(screen === "playing" || screen === "paused");
-  hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards, game.shield, game.spreadTime, game.bossActive, game.bossHp, game.bossMaxHp);
+  hud.update(game.progress, game.bonus, game.fuel, game.health, game.awards, game.shield, game.spreadTime, game.bossActive, game.bossHp, game.bossMaxHp);
   view.follow(game.jet.x);
   view.setTimeOfDay(timeOfDayAt(game.distance), game.jet.x);
   view.render();
