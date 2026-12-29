@@ -5,8 +5,8 @@ export function difficultyAt(d: number): number {
   return Math.min(1, Math.max(0, d / FULL_DIFFICULTY_DISTANCE));
 }
 
-export const RIVER_WIDTH_START = 22;
-export const RIVER_WIDTH_MIN = 16;
+export const RIVER_WIDTH_START = 33;
+export const RIVER_WIDTH_MIN = 24;
 
 /** The river narrows as difficulty rises. */
 export function riverWidthAt(d: number): number {

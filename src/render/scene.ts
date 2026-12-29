@@ -11,8 +11,8 @@ export class View {
     this.scene.fog = new THREE.Fog(0x8fc4e8, 90, 220);
 
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);
-    // Chase view: behind and above the jet, looking forward along -z.
-    this.camera.position.set(0, 9, 16);
+    // Chase view: behind and above the jet, looking forward along -z. Pulled back to frame the wider river.
+    this.camera.position.set(0, 12.5, 22);
     this.camera.lookAt(0, 1, -30);
 
     this.scene.add(new THREE.HemisphereLight(0xdff1ff, 0x4a6b3a, 1.1));

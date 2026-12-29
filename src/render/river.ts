@@ -3,7 +3,7 @@ import { riverSlice } from "../game/river";
 
 const STEP = 2; // distance between cross-sections
 const CHUNK_LEN = 40;
-const BEHIND = 30; // keep river this far behind the jet
+const BEHIND = 40; // keep river this far behind the jet
 const AHEAD = 240; // and this far ahead
 const LAND_EDGE = 160; // terrain extends this far to each side
 const BANK_RISE = 1.2;

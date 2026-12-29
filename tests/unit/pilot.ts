@@ -2,6 +2,7 @@ import { riverSlice } from "../../src/game/river";
 import { JET_HALF_WIDTH, type Controls } from "../../src/game/jet";
 import type { GameState } from "../../src/game/state";
 import type { RiverObject } from "../../src/game/spawner";
+import { moveBoats } from "../../src/game/moving";
 
 const none: Controls = { left: false, right: false, faster: false, slower: false, fire: false };
 
@@ -42,18 +43,16 @@ function avoidShots(g: GameState, target: number): number {
 export function pilot(g: GameState): Controls {
   let target = riverSlice(g.distance + 8).center;
   const upcoming = g.objects
-    .filter((o) => !o.destroyed && o.kind !== "depot" && o.d + o.halfLength + 3 > g.distance && o.d - g.distance < 80)
+    .filter((o) => !o.destroyed && o.kind !== "depot" && o.d + o.halfLength + 3 > g.distance && o.d - g.distance < 120)
     .sort((a, b) => a.d - b.d);
   if (upcoming.length) {
-    const o = upcoming[0];
-    // A boat crosses the river, so aim for the side that is open now, with a little lead for its motion.
+    let o = upcoming[0];
     if (o.kind === "boat") {
-      const depotAhead = g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < o.d);
-      const s = riverSlice(g.distance);
-      const aim = Math.max(s.left + JET_HALF_WIDTH + 0.5, Math.min(s.right - JET_HALF_WIDTH - 0.5, o.x));
-      const aim2 = avoidShots(g, aim);
-      const diff2 = aim2 - g.jet.x;
-      return { ...none, left: diff2 < -0.25, right: diff2 > 0.25, fire: !depotAhead && Math.abs(o.x - g.jet.x) < o.halfWidth + 1.2 };
+      // Predict where the crossing boat will be when the jet reaches it.
+      const b = { ...o };
+      const steps = Math.ceil(Math.max(0, o.d - g.distance) / g.jet.speed * 20);
+      for (let i = 0; i < steps; i++) moveBoats([b], 1 / 20);
+      o = b;
     }
     const gaps = sideGaps(o);
     const s = riverSlice(Math.max(g.distance, o.d - o.halfLength - 3));
@@ -72,7 +71,7 @@ export function pilot(g: GameState): Controls {
   target = avoidShots(g, target);
   const diff = target - g.jet.x;
   const boat = g.objects
-    .filter((o) => o.kind === "boat" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 80)
+    .filter((o) => o.kind === "boat" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 120)
     .sort((a, b) => a.d - b.d)[0];
   const depotBlocks = boat ? g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < boat.d) : false;
   const enemy = g.objects

@@ -23,8 +23,8 @@ describe("river generation", () => {
 
   it("keeps the width within limits", () => {
     for (let d = 0; d < 20000; d += 7) {
-      expect(riverHalfWidth(d) * 2).toBeGreaterThanOrEqual(10);
-      expect(riverHalfWidth(d) * 2).toBeLessThanOrEqual(40);
+      expect(riverHalfWidth(d) * 2).toBeGreaterThanOrEqual(24);
+      expect(riverHalfWidth(d) * 2).toBeLessThanOrEqual(33);
     }
   });
 
