@@ -113,7 +113,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 
 **Goal**: Better graphics, sound, menus, high scores, and a web deploy.
 
-- [ ] T038 [US5] Improve graphics: lighting, water, terrain, models, and simple effects
+- [x] T038 [US5] Improve graphics: lighting, water, terrain, models, and simple effects
 - [x] T039 [P] [US5] Add original sound effects and music, with mute
 - [x] T040 [US5] Add start menu, pause, controls help, and game-over screen
 - [x] T041 [US5] Add local high scores in `localStorage`

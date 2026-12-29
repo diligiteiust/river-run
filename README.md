@@ -2,7 +2,7 @@
 
 River Run is a 3D browser game inspired by the classic river shooter. You fly a jet over a winding river, steer between the banks, and try to fly as far as you can. The further you fly, the harder it gets.
 
-**Status:** Phase 4 (Enemies that shoot back) is playable: everything from Phase 3, plus enemies that appear further along, warn before they fire, and shoot at the jet. Dodge their shots or shoot the enemies for points. The jet has 100 health; each enemy hit takes 10%, and at zero the flight ends with SHOT DOWN.
+**Status:** Phase 5 polish is partly built and playable locally, not released. The game opens on a start menu with controls help and the local top 5 high scores. P or Esc pauses and resumes, and the flight also pauses while the browser tab is hidden. After a crash, the game-over screen shows the distance, the score, and the top 5 high scores, and lets you fly again or return to the menu. Sound effects and music are original, generated with the Web Audio API, and start after the first key press or click. M or the on-screen icon mutes, and the mute choice is remembered. Visual polish adds a sky gradient, water shimmer, explosion particles, and HUD styling. Top-speed steering and web publishing are still open.
 
 ## Requirements
 
@@ -30,13 +30,17 @@ Then open the local address it prints (usually http://localhost:5173).
 | Steer left / right | Left / Right arrows, or A / D |
 | Speed up / slow down | Up / Down arrows, or W / S |
 | Shoot | Space or F |
+| Start a flight | Enter or Space, or Start flight |
+| Pause / resume | P or Esc |
+| Mute / unmute | M, or the on-screen sound icon |
 | Restart after a crash | R, Enter, or Space |
+| Main menu | Main menu button on the pause and game-over screens |
 
 Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. Fly over a yellow fuel depot to refuel. Running out of fuel ends the flight. Shooting a depot gives points, but removes it.
 
 Later, dark red enemies appear. An enemy turns yellow just before it fires, and its shot keeps the position the jet was in when the warning started. Steer out of that line to dodge. Each enemy shot that hits removes 10 health from the HEALTH bar. Ten hits end the flight with SHOT DOWN. Hitting a bank, rock, ship, or boat, or running out of fuel, still ends the flight immediately. Health returns to 100 on restart. There are no health pickups.
 
-The game pauses while the browser tab is hidden.
+The game pauses while the browser tab is hidden. High scores keep the best 5 flights, with distance and score, in localStorage under river-run-high-scores. They appear on the start menu and the game-over screen. Mute is remembered under river-run-muted.
 
 ## Test and build
 
@@ -49,9 +53,10 @@ npm run preview # serve the production build locally
 ## Project layout
 
 - `src/game/`: game logic (river, jet, collisions, scoring, state), no Three.js, covered by unit tests
-- `src/render/`: Three.js scene, jet model, river rendering
+- `src/render/`: Three.js scene, jet model, river rendering, and explosion particles
 - `src/input/`: keyboard mapping
-- `src/ui/`: HUD and crash screen
+- `src/ui/`: HUD, start menu, pause, and game-over screens
+- `src/audio/`: procedural sound effects, music, and mute
 - `src/main.ts`: main loop with a fixed simulation step
 - `tests/unit/`: Vitest tests
 - `specs/`, `.specify/`: Spec Kit specs, plans, tasks, and the constitution

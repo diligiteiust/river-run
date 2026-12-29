@@ -14,7 +14,7 @@ Web browser game, no install. Target: current desktop Chrome, Safari, and Firefo
 
 ## Key features
 
-Built (Phase 4, playable locally, not released):
+Built (Phase 5 in progress, playable locally, not released):
 
 - 3D flight in a jet over a winding river with turns and banks
 - Steer left and right, and speed up or slow down, with the keyboard
@@ -29,10 +29,17 @@ Built (Phase 4, playable locally, not released):
 - Enemies appear further along, from about distance 3700, flash yellow before firing, and shoot toward where the jet was when the warning started
 - Health bar starts at 100; each enemy hit takes 10%, and zero health ends the flight with SHOT DOWN. Bank, obstacle, and fuel crashes still end the flight immediately. Health resets on restart; there are no health pickups
 - Shoot enemies to destroy them and add points
+- Start menu with controls help and the local top 5 high scores
+- Pause and resume with P or Esc; the flight also pauses while the tab is hidden
+- Game-over screen with distance, score, the top 5 high scores, Fly again, and Main menu
+- Local high scores saved in the browser, top 5 by score, with distance and score
+- Original sound effects and music generated in the browser; M or the sound icon mutes, and mute is remembered
+- Modest visual polish: sky gradient, water shimmer, explosion particles when an object is destroyed or the jet crashes, and HUD styling
 
 Planned:
 
-- Later polish: better graphics, sound, menus, and high scores
+- Top-speed steering, if that change is chosen
+- Web release, once a host is chosen
 
 ## Pricing / links
 
@@ -44,4 +51,4 @@ No screenshots saved in the repo yet. All visuals are original, built from simpl
 
 ## Latest release highlights
 
-No public release yet. Phase 4 is built (2026-12-28): fly a 3D jet over a scrolling, winding river, dodge or shoot rocks and ships, face a harder river the further you fly, manage fuel by flying over depots, dodge or shoot boats that cross the river, and later dodge enemy fire or shoot the enemies. Enemy hits drain a 100-point health bar, and the flight ends with SHOT DOWN when health reaches zero.
+No public release yet. Phase 5 polish built so far (2026-12-28): start menu, pause, game-over screen, local top 5 high scores, original procedural sound and music with mute, and modest visual polish. The earlier flight, obstacles, fuel, boats, enemies, and health are unchanged. Top-speed steering and publishing are still open.
