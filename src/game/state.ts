@@ -3,7 +3,7 @@ import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { boatsBetween, moveBoats } from "./moving";
-import { enemiesBetween } from "./enemies";
+import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, enemiesBetween, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
 import { FIRE_COOLDOWN, SHOT_RANGE, SHOT_SPEED, shotHits, type Shot } from "./projectile";
 
@@ -23,10 +23,12 @@ export interface GameState {
   bonus: number;
   /** Fuel left, from 0 to FUEL_MAX. */
   fuel: number;
+  /** Shots fired by enemies, moving toward the jet. */
+  enemyShots: EnemyShot[];
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [] };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
@@ -41,6 +43,7 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   updateObjects(state);
   moveBoats(state.objects, dt);
   updateShots(state, controls.fire, dt);
+  updateEnemyFire(state, dt);
   updateFuel(state, dt);
   if (state.crashCause === "fuel") return;
   for (const o of state.objects) {
@@ -111,4 +114,19 @@ function updateFuel(state: GameState, dt: number): void {
     state.phase = "crashed";
     state.crashCause = "fuel";
   }
+}
+
+/** Enemies ahead fire at the jet's current lateral position; shots then fly straight toward the jet. */
+function updateEnemyFire(state: GameState, dt: number): void {
+  for (const o of state.objects) {
+    if (o.kind !== "enemy" || o.destroyed) continue;
+    o.fireCooldown = (o.fireCooldown ?? 0) - dt;
+    const gap = o.d - state.distance;
+    if (o.fireCooldown <= 0 && gap > 25 && gap < ENEMY_FIRE_RANGE) {
+      state.enemyShots.push({ x: state.jet.x, d: o.d - o.halfLength - 1 });
+      o.fireCooldown = ENEMY_FIRE_INTERVAL;
+    }
+  }
+  for (const shot of state.enemyShots) shot.d -= ENEMY_SHOT_SPEED * dt;
+  state.enemyShots = state.enemyShots.filter((shot) => shot.d > state.distance - 20);
 }

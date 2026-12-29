@@ -34,3 +34,24 @@ describe("enemies", () => {
     expect(seen).toBe(true);
   });
 });
+
+describe("enemy fire", () => {
+  it("fires shots toward the jet once enemies are in range", () => {
+    const g = newGame();
+    let fired = false;
+    let movedToward = false;
+    let prevD = Infinity;
+    for (let i = 0; i < 60 * 280 && g.phase === "flying"; i++) {
+      stepGame(g, pilot(g), 1 / 60);
+      if (g.distance < FIRST_ENEMY - 280) expect(g.enemyShots.length).toBe(0);
+      if (g.enemyShots.length) {
+        fired = true;
+        const shot = g.enemyShots[0];
+        if (shot.d < prevD - 0.01) movedToward = true;
+        prevD = shot.d;
+      }
+    }
+    expect(fired).toBe(true);
+    expect(movedToward).toBe(true);
+  });
+});

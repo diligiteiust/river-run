@@ -3,6 +3,7 @@ import { createJet } from "./render/jet";
 import { RiverView } from "./render/river";
 import { ObjectsView } from "./render/objects";
 import { ShotsView } from "./render/shots";
+import { EnemyShotsView } from "./render/enemyShots";
 import { newGame, restart, stepGame } from "./game/state";
 import { Keyboard } from "./input/keyboard";
 import { Screens } from "./ui/screens";
@@ -17,6 +18,7 @@ view.scene.add(jetModel);
 const river = new RiverView(view.scene);
 const objectsView = new ObjectsView(river.group);
 const shotsView = new ShotsView(river.group);
+const enemyShotsView = new EnemyShotsView(river.group);
 const keyboard = new Keyboard();
 const ui = document.getElementById("ui")!;
 const screens = new Screens(ui);
@@ -48,6 +50,7 @@ function frame(now: number): void {
     game = restart(game);
     objectsView.clear();
     shotsView.clear();
+    enemyShotsView.clear();
     screens.hide();
     roll = 0;
     crashTime = 0;
@@ -67,6 +70,7 @@ function frame(now: number): void {
   river.update(game.distance);
   objectsView.sync(game.objects);
   shotsView.sync(game.shots);
+  enemyShotsView.sync(game.enemyShots);
 
   if (game.phase === "flying") {
     const targetRoll = ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45;
