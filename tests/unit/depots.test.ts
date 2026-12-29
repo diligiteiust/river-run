@@ -1,6 +1,7 @@
+import { DESTROY_POINTS } from "../../src/game/scoring";
 import { describe, expect, it } from "vitest";
 import { newGame, stepGame, type GameState } from "../../src/game/state";
-import { DEPOT_POINTS, depotAt, type RiverObject } from "../../src/game/spawner";
+import { depotAt, type RiverObject } from "../../src/game/spawner";
 import { riverSlice } from "../../src/game/river";
 import { hitsBank } from "../../src/game/collision";
 import { isLowFuel, LOW_FUEL } from "../../src/game/fuel";
@@ -47,7 +48,7 @@ describe("smaller fuel depots and low-fuel warning", () => {
     run(g, [depot, rock], { ...none, fire: true }, 100, () => g.distance > depot.d - 18);
     expect(rock.destroyed).toBe(true);
     expect(depot.destroyed).toBe(false);
-    expect(g.bonus).toBe(30);
+    expect(g.bonus - g.awards.speedPoints).toBe(100);
   });
 
   it("destroys a depot with an aimed shot and awards 80 points", () => {
@@ -55,8 +56,8 @@ describe("smaller fuel depots and low-fuel warning", () => {
     stepGame(g, { ...none, fire: true }, 1 / 60);
     run(g, [depot], none, 100, () => depot.destroyed);
     expect(depot.destroyed).toBe(true);
-    expect(g.bonus).toBe(DEPOT_POINTS);
-    expect(DEPOT_POINTS).toBe(80);
+    expect(g.bonus - g.awards.speedPoints).toBe(DESTROY_POINTS.depot);
+    expect(DESTROY_POINTS.depot).toBe(50);
   });
 
   it("refuels only when flying over the pad", () => {

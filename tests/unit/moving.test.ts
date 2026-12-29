@@ -1,5 +1,6 @@
+import { DESTROY_POINTS } from "../../src/game/scoring";
 import { describe, expect, it } from "vitest";
-import { BOAT_POINTS, FIRST_MOVING, boatAt, boatsBetween, moveBoats } from "../../src/game/moving";
+import { FIRST_MOVING, boatAt, boatsBetween, moveBoats } from "../../src/game/moving";
 import { newGame, stepGame } from "../../src/game/state";
 import { riverSlice } from "../../src/game/river";
 import { pilot } from "./pilot";
@@ -93,7 +94,7 @@ describe("shooting moving boats", () => {
       stepGame(g, { left: diff < -0.15, right: diff > 0.15, faster: false, slower: false, fire: true }, 1 / 60);
     }
     expect(boat.destroyed).toBe(true);
-    expect(g.bonus).toBe(BOAT_POINTS);
+    expect(g.bonus - g.awards.speedPoints).toBe(DESTROY_POINTS.boat);
     expect(g.phase).toBe("flying");
   });
 });

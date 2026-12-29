@@ -1,6 +1,7 @@
+import { DESTROY_POINTS } from "../../src/game/scoring";
 import { describe, expect, it } from "vitest";
 import { FUEL_DRAIN, FUEL_MAX, drainFuel, refuel } from "../../src/game/fuel";
-import { DEPOT_POINTS, depotAt, depotsBetween } from "../../src/game/spawner";
+import { depotAt, depotsBetween } from "../../src/game/spawner";
 import { newGame, restart, stepGame } from "../../src/game/state";
 import { pilot } from "./pilot";
 import type { Controls } from "../../src/game/jet";
@@ -65,7 +66,7 @@ describe("fuel", () => {
       if (g.objects.some((o) => o.kind === "depot" && o.destroyed)) break;
     }
     expect(g.objects.some((o) => o.kind === "depot" && o.destroyed)).toBe(true);
-    expect(g.bonus).toBeGreaterThanOrEqual(DEPOT_POINTS);
+    expect(g.bonus - g.awards.speedPoints).toBeGreaterThanOrEqual(DESTROY_POINTS.depot);
   });
 
   it("resets fuel on restart", () => {

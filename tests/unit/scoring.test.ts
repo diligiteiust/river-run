@@ -26,7 +26,7 @@ describe("distance and scoring", () => {
   });
 
   it("adds bonus points", () => {
-    expect(scoreFor(10, 50)).toBe(60);
+    expect(scoreFor(10, 50)).toBe(52); // 2 distance points plus 50 bonus
   });
 
   it("resets distance and score on restart", () => {

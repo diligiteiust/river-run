@@ -5,6 +5,7 @@ import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { boatsBetween, moveBoats } from "./moving";
 import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, ENEMY_TELEGRAPH, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
+import { bonusPoints, newAwards, recordDestroy, updateAwards, type Awards } from "./awards";
 
 export const HEALTH_MAX = 100;
 export const ENEMY_HIT_DAMAGE = 10;
@@ -30,16 +31,20 @@ export interface GameState {
   enemyShots: EnemyShot[];
   /** Health points, from 0 to HEALTH_MAX. */
   health: number;
+  /** Combo, speed checkpoint, and popup state. */
+  awards: Awards;
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards() };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
 export function stepGame(state: GameState, controls: Controls, dt: number): void {
   if (state.phase !== "flying") return;
   state.distance += updateJet(state.jet, controls, dt);
+  updateAwards(state.awards, state.distance, dt);
+  state.bonus = bonusPoints(state.awards);
   if (hitsBank(state.jet.x, state.distance)) {
     state.phase = "crashed";
     state.crashCause = "bank";
@@ -100,7 +105,8 @@ function updateShots(state: GameState, fire: boolean, dt: number): void {
     for (const o of state.objects) {
       if (!o.destroyed && shotHits(shot, o)) {
         o.destroyed = true;
-        state.bonus += o.points;
+        recordDestroy(state.awards, o.kind);
+        state.bonus = bonusPoints(state.awards);
         shot.d = Infinity; // mark the shot as spent
         break;
       }
