@@ -13,5 +13,5 @@ The phases were confirmed by Artur in Nunc Age Decisions d2 (2026-12-28).
 | 004 | Phase 4, Enemies that shoot back | Enemies that fire at the jet, dodging enemy fire, destroying enemies by shooting; health points, each enemy hit takes 10% (d4) | 003 | done |
 | 005 | Phase 5, Polish and release | Better graphics, sound, menus, high scores, web deploy | 004 | done |
 
-| 006 | More points | Speed checkpoints, higher destruction points, combos, award popups, and score breakdown | 005 | in progress |
+| 006 | More points | Speed checkpoints, higher destruction points, combos, award popups, and score breakdown | 005 | done |
 Details for the core game: [001-river-run-core/spec.md](./001-river-run-core/spec.md), [plan](./001-river-run-core/plan.md), [tasks](./001-river-run-core/tasks.md).

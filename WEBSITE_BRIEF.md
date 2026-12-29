@@ -24,7 +24,7 @@ Built (first public release):
 - Shoot obstacles with Space or F to destroy them and add points
 - Difficulty rises with distance: obstacles appear more often and the river narrows, with a way through always left
 - Fuel gauge that drains over time; steer over a small yellow fuel pad to refuel; below 25% fuel the gauge flashes and a short beep sounds; running out ends the flight with an OUT OF FUEL screen
-- Shooting a fuel depot gives 80 points, but the depot is then gone
+- Shooting a fuel depot gives 50 points, but the depot is then gone
 - Moving boats appear further along, from about distance 2000, and cross the river; dodge them or shoot them for points
 - Enemies appear further along, from about distance 3700, flash yellow before firing, and shoot toward where the jet was when the warning started
 - Health bar starts at 100; each enemy hit takes 10%, and zero health ends the flight with SHOT DOWN. Bank, obstacle, and fuel crashes still end the flight immediately. Health resets on restart; there are no health pickups
@@ -39,6 +39,9 @@ Built (first public release):
 - Low-poly trees (pines, oaks, and poplars) and small houses on both banks, placed with variety and kept off the water
 - Boats with a shaped hull, cabin, color stripes, and a small wake; ships and enemies also have shaped hulls and extra detail
 - Hemisphere light plus a sun, distance fog matched to the sky, shaded water, and banks with a sandy shore and rolling ground
+
+- Scoring update, built locally and not yet on the live website: distance gives 1 point per 4 units; destroying a rock, ship, boat, or enemy gives 100, 200, 300, or 400 points; destroying objects in a row adds a combo bonus; speed checkpoints every 1000 distance award 250 points when reached within 30 seconds of flight
+- The HUD shows the next checkpoint and the time left, each award shows a short popup, and the game-over screen shows a score breakdown
 
 Released on the Diligite Iustitiam website (repo diligiteiust/mainwebsite), with source in the public GitHub repo diligiteiust/river-run.
 
@@ -60,6 +63,9 @@ All visuals are original, built from simple 3D shapes in code (jet, river, banks
 - docs/screenshots/river-enemy.png: an enemy boat. Enemies normally appear later; this shot moved their start earlier only for the picture.
 
 ## Latest release highlights
+
+**Scoring update (2026-12-29, not yet on the live website):** Distance now gives 1 point per 4 units, so destroying objects is worth clearly more than passing them. Destroying objects in a row adds a combo bonus, and reaching each 1000-distance checkpoint within 30 seconds of flight awards 250 points. Award popups, a checkpoint timer, and a game-over breakdown were added. High scores start fresh on the new scale; older scores are kept but no longer shown.
+
 
 **First public release (2026-12-28):** River Run is playable at https://diligiteiustitiam.world/river-run/, and its source is public on GitHub.
 

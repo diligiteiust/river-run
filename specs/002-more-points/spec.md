@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: In progress
+**Status**: Built locally, not yet on the live website
 
 **Input**: "Update the game to award points for specific achievements: 1. Speed - reaching certain marks, like distance within specific time limits 2. Award points for destroying objects instead of just passing by them"
 

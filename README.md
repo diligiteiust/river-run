@@ -48,7 +48,7 @@ Then open the local address it prints (usually http://localhost:5173).
 | Restart after a crash | R, Enter, or Space |
 | Main menu | Main menu button on the pause and game-over screens |
 
-Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. To refuel, fly over one of the yellow fuel pads. Each pad covers only part of the river's width and has two bright yellow markers, so steer toward it. Running out of fuel ends the flight. Below 25% fuel, the fuel gauge flashes LOW FUEL and the game beeps, unless sound is muted. Shooting a depot gives 80 points, but removes it so you can no longer refuel there.
+Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. To refuel, fly over one of the yellow fuel pads. Each pad covers only part of the river's width and has two bright yellow markers, so steer toward it. Running out of fuel ends the flight. Below 25% fuel, the fuel gauge flashes LOW FUEL and the game beeps, unless sound is muted. Shooting a depot gives 50 points, but removes it so you can no longer refuel there.
 
 Later, dark red enemies appear. An enemy turns yellow just before it fires, and its shot keeps the position the jet was in when the warning started. Steer out of that line to dodge. Each enemy shot that hits removes 10 health from the HEALTH bar. Ten hits end the flight with SHOT DOWN. Hitting a bank, rock, ship, or boat, or running out of fuel, still ends the flight immediately. Health returns to 100 on restart. There are no health pickups.
 
@@ -56,7 +56,17 @@ Sideways steering is 16 units per second at cruise speed and below, and rises st
 
 The scenery is original low-poly 3D built in code. Pines, round oaks, tall poplars, and small houses stand on both banks, placed differently along the river and kept off the water. Boats have a shaped hull, a striped side, a cabin with windows, and a small wake. Ships have a shaped hull, containers, and a bridge, and enemies have a shaped hull and deck. The scene uses a hemisphere light and a sun, distance fog that matches the sky, shaded water, and banks with a sandy shore and rolling ground.
 
-The game pauses while the browser tab is hidden. High scores keep the best 5 flights, with distance and score, in localStorage under river-run-high-scores. They appear on the start menu and the game-over screen. Mute is remembered under river-run-muted.
+## Scoring
+
+Distance gives 1 point per 4 units flown. Destroying objects is worth more than flying past them: a rock gives 100 points, a ship 200, a moving boat 300, and an enemy 400. Destroying a fuel depot gives 50 points.
+
+Destroying objects in a row builds a combo. If the next object, other than a fuel depot, is destroyed within 4 seconds of flight, the combo grows: the second kill in a row adds 25 bonus points, the third adds 50, and so on. Destroying a fuel depot does not start, extend, or break the combo.
+
+Speed checkpoints come every 1000 distance. Reaching the next mark within 30 seconds of flight awards 250 points. Cruise speed would need about 42 seconds, so the bonus needs faster flying, but it is reachable below top speed. The HUD shows the next mark and the time left. Time spent paused or with the tab hidden does not count.
+
+Each award shows a short popup, and the game-over screen shows a breakdown of distance, destroyed, combo, and speed points.
+
+The game pauses while the browser tab is hidden. High scores keep the best 5 flights, with distance and score, in localStorage under river-run-high-scores-v2. Scores from before the scoring change used the old scale, so they are kept under the old key but no longer shown. The new high scores appear on the start menu and the game-over screen. Mute is remembered under river-run-muted.
 
 ## Test and build
 
