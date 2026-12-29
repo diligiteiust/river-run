@@ -61,6 +61,9 @@ All visuals are original, built from simple 3D shapes in code (jet, river, banks
 - docs/screenshots/river-ship.png: a ship on the river
 - docs/screenshots/river-boat.png: a boat with cabin and wake
 - docs/screenshots/river-enemy.png: an enemy boat. Enemies normally appear later; this shot moved their start earlier only for the picture.
+- docs/screenshots/bridge-sunset.png: bridge at sunset
+- docs/screenshots/night-powerup.png: night flight with a power-up
+- docs/screenshots/boss.png: boss fight
 
 ## Latest release highlights
 

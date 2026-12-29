@@ -6,6 +6,14 @@ River Run is a 3D browser game inspired by the classic river shooter. You fly a 
 
 GitHub: [https://github.com/diligiteiust/river-run](https://github.com/diligiteiust/river-run)
 
+<table>
+  <tr>
+    <td><img src="docs/screenshots/bridge-sunset.png" alt="Jet flying toward a red-and-orange bridge at sunset, with trees and houses on both banks" width="100%"></td>
+    <td><img src="docs/screenshots/night-powerup.png" alt="Night flight with a jet headlight approaching a floating green power-up on the river" width="100%"></td>
+    <td><img src="docs/screenshots/boss.png" alt="Boss fight against an armored dreadnought warship with a red BOSS health bar" width="100%"></td>
+  </tr>
+</table>
+
 **Status:** River Run is released and playable online. The game opens on a start menu with controls help and the local top 5 high scores. P or Esc pauses and resumes, and the flight also pauses while the browser tab is hidden. After a crash, the game-over screen shows the distance, the score, and the top 5 high scores, and lets you fly again or return to the menu. Sound effects and music are original, generated with the Web Audio API, and start after the first key press or click. M or the on-screen icon mutes, and the mute choice is remembered. Visual polish adds a sky gradient, water shimmer, explosion particles, and HUD styling. Sideways steering stays the same up to cruise speed and gets faster as the jet speeds up, so at top speed it can follow the sharpest bends. Both banks have low-poly trees (pines, oaks, and poplars) and small houses, and boats, ships, and enemies have shaped hulls.
 
 ## Here's how the game was created
