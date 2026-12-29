@@ -13,6 +13,7 @@ export class Hud {
   private health: HTMLDivElement;
   private checkpoint: HTMLDivElement;
   private popup: HTMLDivElement;
+  private status: HTMLDivElement;
 
   constructor(root: HTMLElement) {
 
@@ -58,6 +59,13 @@ export class Hud {
     root.appendChild(popup);
     this.parts.push(popup);
     this.popup = popup;
+    const status = document.createElement("div");
+    status.style.cssText =
+      "position:absolute;top:90px;left:0;right:0;text-align:center;font-size:16px;font-weight:700;" +
+      "letter-spacing:1px;color:#7df3ff;text-shadow:0 2px 4px rgba(0,0,0,0.7)";
+    root.appendChild(status);
+    this.parts.push(status);
+    this.status = status;
     this.distance = bar.querySelector(".d")!;
     this.score = bar.querySelector(".s")!;
   }
@@ -66,7 +74,7 @@ export class Hud {
     for (const el of this.parts) el.style.visibility = visible ? "visible" : "hidden";
   }
 
-  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX, awards?: Awards): void {
+  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX, awards?: Awards, shield = false, spreadTime = 0): void {
     this.distance.textContent = String(displayDistance(distance));
     this.score.textContent = String(scoreFor(distance, bonus));
     const frac = Math.max(0, fuel / FUEL_MAX);
@@ -88,5 +96,9 @@ export class Hud {
       this.popup.textContent = latest ? latest.text : "";
       this.popup.style.opacity = latest ? String(Math.min(1, latest.life / 0.5)) : "0";
     }
+    const tags: string[] = [];
+    if (shield) tags.push("SHIELD");
+    if (spreadTime > 0) tags.push("SPREAD " + spreadTime.toFixed(1) + "s");
+    this.status.textContent = tags.join("   ");
   }
 }

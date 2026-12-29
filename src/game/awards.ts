@@ -34,6 +34,10 @@ export function newAwards(): Awards {
   return { segmentTime: 0, nextMark: CHECKPOINT_SPACING, combo: 0, comboTime: 0, destroyedPoints: 0, comboPoints: 0, speedPoints: 0, destroyedCount: 0, checkpointsHit: 0, popups: [] };
 }
 
+export function addPopup(a: Awards, text: string): void {
+  a.popups.push({ text, life: POPUP_LIFE });
+}
+
 function popup(a: Awards, text: string): void {
   a.popups.push({ text, life: POPUP_LIFE });
 }

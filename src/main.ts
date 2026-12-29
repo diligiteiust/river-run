@@ -2,6 +2,7 @@ import { View } from "./render/scene";
 import { createJet } from "./render/jet";
 import { RiverView } from "./render/river";
 import { ObjectsView } from "./render/objects";
+import { PowerUpsView } from "./render/powerups";
 import { ShotsView } from "./render/shots";
 import { EnemyShotsView } from "./render/enemyShots";
 import { newGame, stepGame } from "./game/state";
@@ -23,6 +24,7 @@ const jetModel = createJet();
 view.scene.add(jetModel);
 const river = new RiverView(view.scene);
 const objectsView = new ObjectsView(river.group);
+const powerUpsView = new PowerUpsView(river.group);
 const shotsView = new ShotsView(river.group);
 const enemyShotsView = new EnemyShotsView(river.group);
 const particles = new Particles(river.group);
@@ -50,6 +52,8 @@ let prevShots = 0;
 let prevBonus = 0;
 let prevFuel = game.fuel;
 let prevHealth = game.health;
+let prevCollected = 0;
+let prevShield = false;
 let lowFuelTimer = 0;
 
 const muteBtn = document.createElement("button");
@@ -80,6 +84,7 @@ function safeStorage(): Storage | null {
 
 function clearViews(): void {
   objectsView.clear();
+  powerUpsView.clear();
   particles.clear();
   seenDestroyed = new Set();
   shotsView.clear();
@@ -98,7 +103,7 @@ function beginFlight(): void {
   screens.hide();
   audio.startMusic();
   lowFuelTimer = 0;
-  prevShots = 0; prevBonus = 0; prevFuel = game.fuel; prevHealth = game.health;
+  prevShots = 0; prevBonus = 0; prevFuel = game.fuel; prevHealth = game.health; prevCollected = 0; prevShield = false;
 }
 
 function goMenu(): void {
@@ -162,6 +167,9 @@ function frame(now: number): void {
   if (game.bonus > prevBonus) audio.explosion();
   if (game.fuel > prevFuel + 0.4) audio.refuel();
   if (game.health < prevHealth) audio.hit();
+  const collected = game.powerUps.filter((p) => p.collected).length;
+  if (collected > prevCollected) audio.powerup();
+  if (prevShield && !game.shield) audio.shieldBlock();
   if (!isLowFuel(game.fuel)) {
     lowFuelTimer = 0;
   } else if (simulationRuns(screen, tabHidden) && game.phase === "flying") {
@@ -175,6 +183,8 @@ function frame(now: number): void {
   prevBonus = game.bonus;
   prevFuel = game.fuel;
   prevHealth = game.health;
+  prevCollected = collected;
+  prevShield = game.shield;
 
   if (wasFlying && game.phase === "crashed" && screen === "playing") {
     audio.crash();
@@ -206,6 +216,7 @@ function frame(now: number): void {
   river.shimmer(now / 1000);
   river.update(game.distance);
   objectsView.sync(game.objects);
+  powerUpsView.sync(game.powerUps, now / 1000);
   shotsView.sync(game.shots);
   enemyShotsView.sync(game.enemyShots);
 
@@ -223,6 +234,8 @@ function frame(now: number): void {
   jetModel.position.x = game.jet.x;
   const wings = jetModel.getObjectByName("wings");
   if (wings) wings.scale.x = game.phase === "flying" ? 1 / Math.cos(roll) : 1;
+  const shieldMesh = jetModel.getObjectByName("shield");
+  if (shieldMesh) shieldMesh.visible = game.shield && game.phase === "flying";
   const exhaust = jetModel.getObjectByName("exhaust");
   if (exhaust) {
     exhaust.visible = game.phase === "flying" && screen === "playing";
@@ -234,7 +247,7 @@ function frame(now: number): void {
     window.location.reload();
   }
   hud.setVisible(screen === "playing" || screen === "paused");
-  hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards);
+  hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards, game.shield, game.spreadTime);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);

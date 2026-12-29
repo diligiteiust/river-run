@@ -63,6 +63,15 @@ export function createJet(): THREE.Group {
   exhaust.name = "exhaust";
   jet.add(exhaust);
 
+  const shield = new THREE.Mesh(
+    new THREE.SphereGeometry(3.5, 14, 10),
+    new THREE.MeshBasicMaterial({ color: 0x5ae6ff, transparent: true, opacity: 0.25, depthWrite: false }),
+  );
+  shield.scale.set(1.0, 0.55, 0.9);
+  shield.visible = false;
+  shield.name = "shield";
+  jet.add(shield);
+
   jet.position.set(0, 1.6, 0);
   return jet;
 }

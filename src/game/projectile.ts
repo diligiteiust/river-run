@@ -3,6 +3,8 @@ import type { RiverObject } from "./spawner";
 export interface Shot {
   x: number;
   d: number;
+  /** Optional lateral speed for spread shot. */
+  vx?: number;
 }
 
 export const SHOT_SPEED = 90; // units per second, faster than the jet

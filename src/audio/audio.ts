@@ -81,6 +81,8 @@ export class GameAudio {
   crash(): void { this.noise(0.5, 0.9); this.tone(90, 0.45, "triangle", 0.3, -40); }
   lowFuel(): void { if (!this.muted) this.tone(880, 0.12, "square", 0.18); }
   hit(): void { this.tone(180, 0.16, "sawtooth", 0.25, -60); }
+  powerup(): void { this.tone(520, 0.14, "triangle", 0.24, 320); }
+  shieldBlock(): void { this.tone(320, 0.18, "sine", 0.28, 220); }
 
   startMusic(): void {
     if (!this.ctx || this.musicTimer !== null) return;

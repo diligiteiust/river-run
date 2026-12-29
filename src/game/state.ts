@@ -5,7 +5,8 @@ import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { boatsBetween, moveBoats } from "./moving";
 import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, ENEMY_TELEGRAPH, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
-import { bonusPoints, newAwards, recordDestroy, updateAwards, type Awards } from "./awards";
+import { addPopup, bonusPoints, newAwards, recordDestroy, updateAwards, type Awards } from "./awards";
+import { REPAIR_AMOUNT, SHIELD_INVULN, SPREAD_DURATION, SPREAD_VX, overlapsPowerUp, powerUpsBetween, type PowerUp } from "./powerups";
 
 export const HEALTH_MAX = 100;
 export const ENEMY_HIT_DAMAGE = 10;
@@ -33,15 +34,21 @@ export interface GameState {
   health: number;
   /** Combo, speed checkpoint, and popup state. */
   awards: Awards;
+  powerUps: PowerUp[];
+  shield: boolean;
+  shieldInvuln: number;
+  spreadTime: number;
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards() };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX, awards: newAwards(), powerUps: [], shield: false, shieldInvuln: 0, spreadTime: 0 };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
 export function stepGame(state: GameState, controls: Controls, dt: number): void {
   if (state.phase !== "flying") return;
+  state.spreadTime = Math.max(0, state.spreadTime - dt);
+  state.shieldInvuln = Math.max(0, state.shieldInvuln - dt);
   state.distance += updateJet(state.jet, controls, dt);
   updateAwards(state.awards, state.distance, dt);
   state.bonus = bonusPoints(state.awards);
@@ -51,6 +58,7 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
     return;
   }
   updateObjects(state);
+  updatePowerUps(state);
   moveBoats(state.objects, dt);
   updateShots(state, controls.fire, dt);
   updateEnemyFire(state, dt);
@@ -60,6 +68,17 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   if (state.crashCause === "fuel") return;
   for (const o of state.objects) {
     if (o.kind !== "depot" && !o.destroyed && overlapsObject(state.jet.x, state.distance, o)) {
+      if (state.shieldInvuln > 0) {
+        o.destroyed = true;
+        continue;
+      }
+      if (state.shield) {
+        state.shield = false;
+        state.shieldInvuln = SHIELD_INVULN;
+        o.destroyed = true;
+        addPopup(state.awards, "SHIELD SAVED!");
+        continue;
+      }
       state.phase = "crashed";
       state.crashCause = "obstacle";
       return;
@@ -97,11 +116,16 @@ export function restart(state: GameState): GameState {
 function updateShots(state: GameState, fire: boolean, dt: number): void {
   state.fireCooldown = Math.max(0, state.fireCooldown - dt);
   if (fire && state.fireCooldown === 0) {
-    state.shots.push({ x: state.jet.x, d: state.distance + 3 });
+    state.shots.push({ x: state.jet.x, d: state.distance + 3, vx: 0 });
+    if (state.spreadTime > 0) {
+      state.shots.push({ x: state.jet.x - 0.8, d: state.distance + 2.5, vx: -SPREAD_VX });
+      state.shots.push({ x: state.jet.x + 0.8, d: state.distance + 2.5, vx: SPREAD_VX });
+    }
     state.fireCooldown = FIRE_COOLDOWN;
   }
   for (const shot of state.shots) {
     shot.d += SHOT_SPEED * dt;
+    if (shot.vx) shot.x += shot.vx * dt;
     for (const o of state.objects) {
       if (!o.destroyed && shotHits(shot, o)) {
         o.destroyed = true;
@@ -164,6 +188,13 @@ function applyEnemyHits(state: GameState): void {
   const kept: EnemyShot[] = [];
   for (const shot of state.enemyShots) {
     if (enemyShotHitsJet(shot, state.jet.x, state.distance)) {
+      if (state.shieldInvuln > 0) continue;
+      if (state.shield) {
+        state.shield = false;
+        state.shieldInvuln = SHIELD_INVULN;
+        addPopup(state.awards, "SHIELD BLOCKED");
+        continue;
+      }
       state.health = Math.max(0, state.health - ENEMY_HIT_DAMAGE);
       if (state.health <= 0) {
         state.phase = "crashed";
@@ -172,4 +203,28 @@ function applyEnemyHits(state: GameState): void {
     } else kept.push(shot);
   }
   state.enemyShots = kept;
+}
+
+function updatePowerUps(state: GameState): void {
+  const known = new Set(state.powerUps.map((p) => p.id));
+  for (const p of powerUpsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+    if (!known.has(p.id)) state.powerUps.push(p);
+  }
+  for (const p of state.powerUps) {
+    if (!p.collected && overlapsPowerUp(state.jet.x, state.distance, p)) {
+      p.collected = true;
+      if (p.kind === "shield") {
+        state.shield = true;
+        addPopup(state.awards, "SHIELD ACTIVE");
+      } else if (p.kind === "spread") {
+        state.spreadTime = SPREAD_DURATION;
+        addPopup(state.awards, "SPREAD SHOT");
+      } else {
+        const healed = Math.min(HEALTH_MAX - state.health, REPAIR_AMOUNT);
+        state.health += healed;
+        addPopup(state.awards, healed > 0 ? "REPAIR +" + healed : "HEALTH FULL");
+      }
+    }
+  }
+  state.powerUps = state.powerUps.filter((p) => p.d >= state.distance - BEHIND);
 }
