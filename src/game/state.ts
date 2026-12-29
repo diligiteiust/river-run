@@ -3,6 +3,7 @@ import { hitsIsland } from "./islands";
 import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
+import { bridgesBetween } from "./bridges";
 import { boatsBetween, moveBoats } from "./moving";
 import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, ENEMY_TELEGRAPH, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
@@ -105,6 +106,9 @@ function updateObjects(state: GameState): void {
   for (const o of enemiesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
+  for (const o of bridgesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+    if (!known.has(o.id)) state.objects.push(o);
+  }
   state.objects = state.objects.filter((o) => o.d >= state.distance - BEHIND);
 }
 
@@ -129,14 +133,20 @@ function updateShots(state: GameState, fire: boolean, dt: number): void {
     if (shot.vx) shot.x += shot.vx * dt;
     for (const o of state.objects) {
       if (!o.destroyed && shotHits(shot, o)) {
-        o.destroyed = true;
-        recordDestroy(state.awards, o.kind);
-        state.bonus = bonusPoints(state.awards);
         shot.d = Infinity; // mark the shot as spent
+        if (o.hp !== undefined && o.hp > 1) {
+          o.hp -= 1;
+          o.hitFlash = 0.14;
+        } else {
+          o.destroyed = true;
+          recordDestroy(state.awards, o.kind);
+          state.bonus = bonusPoints(state.awards);
+        }
         break;
       }
     }
   }
+  for (const o of state.objects) if (o.hitFlash && o.hitFlash > 0) o.hitFlash = Math.max(0, o.hitFlash - dt);
   state.shots = state.shots.filter((shot) => shot.d !== Infinity && shot.d < state.distance + SHOT_RANGE);
 }
 

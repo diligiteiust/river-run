@@ -4,8 +4,9 @@ import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
 import { hash01 } from "./random";
 import { nearIsland } from "./islands";
+import { nearBridge } from "./bridges";
 
-export type ObjectKind = "rock" | "ship" | "depot" | "boat" | "enemy";
+export type ObjectKind = "rock" | "ship" | "depot" | "boat" | "enemy" | "bridge";
 
 export interface RiverObject {
   id: number;
@@ -25,6 +26,10 @@ export interface RiverObject {
   telegraphing?: boolean;
   /** Lateral aim locked when the warning starts. */
   aimX?: number;
+  /** Hit points for multi-hit objects like bridges and bosses. */
+  hp?: number;
+  maxHp?: number;
+  hitFlash?: number;
 }
 
 export const FIRST_OBSTACLE = 350; // clear river at the start of a flight
@@ -46,7 +51,7 @@ export function obstacleChance(d: number): number {
 export function obstacleInSlot(k: number): RiverObject | null {
   const d = FIRST_OBSTACLE + k * SLOT;
   if (k < 0 || hash01(k, 1) >= obstacleChance(d)) return null;
-  if (nearIsland(d)) return null;
+  if (nearIsland(d) || nearBridge(d)) return null;
   const kind: ObjectKind = hash01(k, 2) < 0.7 ? "rock" : "ship";
   const size = SIZES[kind];
   const s = riverSlice(d);

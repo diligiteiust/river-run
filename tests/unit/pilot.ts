@@ -101,6 +101,7 @@ export function pilot(g: GameState): Controls {
     .sort((a, b) => a.d - b.d)[0];
   const fireBoat = !!boat && !depotBlocks && Math.abs(boat.x - g.jet.x) < boat.halfWidth + 0.8;
   const fireEnemy = !!enemy && Math.abs(enemy.x - g.jet.x) < enemy.halfWidth + 1.0;
-  const fire = fireBoat || fireEnemy;
+  const bridge = g.objects.find((o) => o.kind === "bridge" && !o.destroyed && o.d > g.distance && o.d - g.distance < 115);
+  const fire = fireBoat || fireEnemy || !!bridge;
   return { ...none, left: diff < -0.25, right: diff > 0.25, fire };
 }

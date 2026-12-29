@@ -158,6 +158,37 @@ function createRock(o: RiverObject): THREE.Object3D {
   return rock;
 }
 
+
+const bridgeRoadMat = flat(0x4f545c, 0.85);
+const bridgeTrussMat = flat(0x9e3b2e, 0.6);
+const bridgePierMat = flat(0x7c7872, 0.9);
+const bridgeWarnMat = flat(0xf2c230, 0.5);
+const hitFlashMat = new THREE.MeshStandardMaterial({ color: 0xfff0a0, emissive: 0xffb830, emissiveIntensity: 0.9, roughness: 0.3 });
+
+function createBridge(o: RiverObject): THREE.Object3D {
+  const g = new THREE.Group();
+  const span = o.halfWidth * 2 + 4;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(span, 0.7, o.halfLength * 1.7), bridgeRoadMat);
+  deck.position.y = 2.4;
+  deck.name = "deck";
+  g.add(deck);
+  for (const z of [-o.halfLength * 0.8, o.halfLength * 0.8]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(span, 1.0, 0.4), bridgeTrussMat);
+    rail.position.set(0, 3.2, z);
+    g.add(rail);
+  }
+  const core = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.5, o.halfLength * 1.9), bridgeWarnMat);
+  core.position.set(0, 2.9, 0);
+  core.name = "core";
+  g.add(core);
+  for (const frac of [-0.45, -0.18, 0.18, 0.45]) {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.8, o.halfLength * 1.4), bridgePierMat);
+    pier.position.set(span * frac, 1.1, 0);
+    g.add(pier);
+  }
+  return g;
+}
+
 function createShip(o: RiverObject): THREE.Object3D {
   const ship = new THREE.Group();
   const hw = o.halfWidth, hl = o.halfLength;
@@ -198,7 +229,7 @@ export class ObjectsView {
       seen.add(o.id);
       let m = this.meshes.get(o.id);
       if (!m) {
-        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : o.kind === "boat" ? createBoat(o) : o.kind === "enemy" ? createEnemy(o) : createShip(o);
+        m = o.kind === "depot" ? createDepot(o) : o.kind === "rock" ? createRock(o) : o.kind === "boat" ? createBoat(o) : o.kind === "enemy" ? createEnemy(o) : o.kind === "bridge" ? createBridge(o) : createShip(o);
         this.meshes.set(o.id, m);
         this.parent.add(m);
       }
@@ -207,6 +238,10 @@ export class ObjectsView {
       if (o.kind === "enemy") {
         const turret = m.getObjectByName("turret") as THREE.Mesh | undefined;
         if (turret) turret.material = o.telegraphing ? telegraphMat : enemyTopMatShared;
+      }
+      if (o.kind === "bridge") {
+        const core = m.getObjectByName("core") as THREE.Mesh | undefined;
+        if (core) core.material = (o.hitFlash ?? 0) > 0 ? hitFlashMat : bridgeWarnMat;
       }
     }
     for (const [id, m] of this.meshes) {
