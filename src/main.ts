@@ -1,4 +1,5 @@
 import { View } from "./render/scene";
+import { timeOfDayAt } from "./game/timeOfDay";
 import { createJet } from "./render/jet";
 import { RiverView } from "./render/river";
 import { ObjectsView } from "./render/objects";
@@ -249,6 +250,7 @@ function frame(now: number): void {
   hud.setVisible(screen === "playing" || screen === "paused");
   hud.update(game.distance, game.bonus, game.fuel, game.health, game.awards, game.shield, game.spreadTime, game.bossActive, game.bossHp, game.bossMaxHp);
   view.follow(game.jet.x);
+  view.setTimeOfDay(timeOfDayAt(game.distance), game.jet.x);
   view.render();
   requestAnimationFrame(frame);
 }
