@@ -3,6 +3,7 @@ import { riverSlice } from "./river";
 import { JET_HALF_LENGTH, JET_HALF_WIDTH } from "./jet";
 
 import { hash01 } from "./random";
+import { nearIsland } from "./islands";
 
 export type ObjectKind = "rock" | "ship" | "depot" | "boat" | "enemy";
 
@@ -45,6 +46,7 @@ export function obstacleChance(d: number): number {
 export function obstacleInSlot(k: number): RiverObject | null {
   const d = FIRST_OBSTACLE + k * SLOT;
   if (k < 0 || hash01(k, 1) >= obstacleChance(d)) return null;
+  if (nearIsland(d)) return null;
   const kind: ObjectKind = hash01(k, 2) < 0.7 ? "rock" : "ship";
   const size = SIZES[kind];
   const s = riverSlice(d);

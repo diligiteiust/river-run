@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { riverSlice } from "../game/river";
+import { islandHalfWidthAt } from "../game/islands";
 import { SceneryView } from "./scenery";
 
 const STEP = 2; // distance between cross-sections
@@ -17,6 +18,7 @@ const bankMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading:
 const WATER_MID = new THREE.Color(0x2a86c8), WATER_EDGE = new THREE.Color(0x1b5a8f);
 const GRASS_NEAR = new THREE.Color(0x5d9a42), GRASS_FAR = new THREE.Color(0x3f7432);
 const SAND = new THREE.Color(0xc9ad78), EARTH = new THREE.Color(0x7a5a36);
+const islandTreeMat = new THREE.MeshLambertMaterial({ color: 0x2f6b34, flatShading: true });
 
 function hill(x: number, d: number): number {
   return 1.6 * Math.sin(d * 0.021 + x * 0.035) + 0.9 * Math.sin(d * 0.047 - x * 0.06 + 1.3) + 0.5 * Math.sin(x * 0.11 + d * 0.013);
@@ -81,6 +83,39 @@ function buildChunk(start: number): THREE.Group {
   group.add(mesh(water, wc, wi, waterMat));
   group.add(mesh(land, lc, li, landMat));
   group.add(mesh(banks, bc, bi, bankMat));
+  // Island mesh for any cross-sections in this chunk that contain an island.
+  const islPos: number[] = [], islCol: number[] = [], islIdx: number[] = [];
+  let islRows = 0;
+  for (let i = 0; i < n; i++) {
+    const s = riverSlice(start + i * STEP);
+    const hw = islandHalfWidthAt(s.d);
+    if (hw > 0.05) {
+      const topW = hw * 0.72;
+      const topY = BANK_RISE + 0.35 + (hw / 4.2) * 0.7;
+      islPos.push(
+        s.center - hw, -0.3, -s.d,
+        s.center - topW, BANK_RISE, -s.d,
+        s.center, topY, -s.d,
+        s.center + topW, BANK_RISE, -s.d,
+        s.center + hw, -0.3, -s.d,
+      );
+      push(islCol, EARTH); push(islCol, SAND); push(islCol, GRASS_NEAR); push(islCol, SAND); push(islCol, EARTH);
+      if (islRows > 0) {
+        const a = (islRows - 1) * 5, b = islRows * 5;
+        for (let k = 0; k < 4; k++) islIdx.push(a + k, a + k + 1, b + k, a + k + 1, b + k + 1, b + k);
+      }
+      if (i % 7 === 3 && hw > 2.2) {
+        const tree = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.8, 6), islandTreeMat);
+        tree.position.set(s.center + ((i % 2 === 0 ? -1 : 1) * hw * 0.25), topY + 1.8, -s.d);
+        group.add(tree);
+      }
+      islRows++;
+    } else if (islRows > 0) {
+      if (islIdx.length) group.add(mesh(islPos, islCol, islIdx, landMat));
+      islPos.length = 0; islCol.length = 0; islIdx.length = 0; islRows = 0;
+    }
+  }
+  if (islIdx.length) group.add(mesh(islPos, islCol, islIdx, landMat));
   return group;
 }
 

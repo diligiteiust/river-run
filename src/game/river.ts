@@ -1,6 +1,7 @@
 /** Procedural river path. Pure logic, no Three.js. Distances are in world units along the flight. */
 
 import { RIVER_WIDTH_START, riverWidthAt } from "./difficulty";
+import { islandWideningAt } from "./islands";
 
 export const RIVER_WIDTH = RIVER_WIDTH_START;
 
@@ -11,7 +12,7 @@ export function riverCenter(d: number): number {
 
 /** Half width of the river at distance d. Narrows as difficulty rises. */
 export function riverHalfWidth(d: number): number {
-  return riverWidthAt(d) / 2;
+  return riverWidthAt(d) / 2 + islandWideningAt(d);
 }
 
 export interface RiverSlice {

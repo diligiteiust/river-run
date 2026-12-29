@@ -1,4 +1,5 @@
 import { riverCenter } from "./river";
+import { hitsIsland } from "./islands";
 import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
@@ -52,7 +53,7 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   state.distance += updateJet(state.jet, controls, dt);
   updateAwards(state.awards, state.distance, dt);
   state.bonus = bonusPoints(state.awards);
-  if (hitsBank(state.jet.x, state.distance)) {
+  if (hitsBank(state.jet.x, state.distance) || hitsIsland(state.jet.x, state.distance, riverCenter(state.distance))) {
     state.phase = "crashed";
     state.crashCause = "bank";
     return;

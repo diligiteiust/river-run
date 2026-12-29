@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RIVER_WIDTH, riverCenter, riverHalfWidth, riverSlice } from "../../src/game/river";
+import { ISLAND_WIDENING } from "../../src/game/islands";
 
 describe("river generation", () => {
   it("is continuous: small steps in distance give small changes in the center line", () => {
@@ -24,7 +25,7 @@ describe("river generation", () => {
   it("keeps the width within limits", () => {
     for (let d = 0; d < 20000; d += 7) {
       expect(riverHalfWidth(d) * 2).toBeGreaterThanOrEqual(24);
-      expect(riverHalfWidth(d) * 2).toBeLessThanOrEqual(33);
+      expect(riverHalfWidth(d) * 2).toBeLessThanOrEqual(33 + 2 * ISLAND_WIDENING);
     }
   });
 

@@ -3,6 +3,7 @@
 import { riverSlice } from "./river";
 import { hash01 } from "./random";
 import { depotsBetween, type RiverObject } from "./spawner";
+import { nearIsland } from "./islands";
 
 export const FIRST_MOVING = 2037.5; // halfway between static obstacle slots
 export const MOVING_SPACING = 225; // multiple of the static slot, so boats stay between slots
@@ -14,6 +15,7 @@ export function boatAt(n: number): RiverObject | null {
   if (n < 0) return null;
   const d = FIRST_MOVING + n * MOVING_SPACING;
   if (depotsBetween(d - 40, d + 40).length) return null;
+  if (nearIsland(d)) return null;
   const s = riverSlice(d);
   const halfWidth = 3.0;
   const halfLength = 3.6;

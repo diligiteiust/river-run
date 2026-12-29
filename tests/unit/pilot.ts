@@ -1,4 +1,5 @@
 import { riverSlice } from "../../src/game/river";
+import { islandHalfWidthAt } from "../../src/game/islands";
 import { JET_HALF_WIDTH, type Controls } from "../../src/game/jet";
 import type { GameState } from "../../src/game/state";
 import type { RiverObject } from "../../src/game/spawner";
@@ -79,6 +80,17 @@ export function pilot(g: GameState): Controls {
   const here = riverSlice(g.distance);
   target = Math.max(here.left + JET_HALF_WIDTH + 0.4, Math.min(here.right - JET_HALF_WIDTH - 0.4, target));
   target = avoidShots(g, target);
+  let maxIsl = 0;
+  for (let dd = -2; dd <= 44; dd += 4) maxIsl = Math.max(maxIsl, islandHalfWidthAt(g.distance + dd));
+  if (maxIsl > 0.1) {
+    const sNext = riverSlice(g.distance + 6);
+    const minRight = sNext.center + maxIsl + JET_HALF_WIDTH + 1.0;
+    const maxLeft = sNext.center - maxIsl - JET_HALF_WIDTH - 1.0;
+    const useRight = islandHalfWidthAt(g.distance) > 0.1 ? g.jet.x >= here.center : true;
+    target = useRight
+      ? Math.max(minRight, Math.min(sNext.right - JET_HALF_WIDTH - 0.8, (minRight + sNext.right - JET_HALF_WIDTH) / 2))
+      : Math.min(maxLeft, Math.max(sNext.left + JET_HALF_WIDTH + 0.8, (maxLeft + sNext.left + JET_HALF_WIDTH) / 2));
+  }
   const diff = target - g.jet.x;
   const boat = g.objects
     .filter((o) => o.kind === "boat" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 120)
