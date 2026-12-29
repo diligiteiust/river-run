@@ -9,7 +9,7 @@ export const FIRST_ENEMY = 3687.5; // midway between static slots, well away fro
 export const ENEMY_SPACING = 450; // keeps later enemies away from boats too
 export const ENEMY_POINTS = 120;
 export const ENEMY_FIRE_RANGE = 150;
-export const ENEMY_FIRE_INTERVAL = 1.6;
+export const ENEMY_FIRE_INTERVAL = 2.8;
 export const ENEMY_SHOT_SPEED = 28; // toward the jet, along the river
 export const ENEMY_SHOT_HALF = 0.7;
 

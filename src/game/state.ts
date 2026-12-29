@@ -3,12 +3,15 @@ import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { boatsBetween, moveBoats } from "./moving";
-import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, enemiesBetween, type EnemyShot } from "./enemies";
+import { ENEMY_FIRE_INTERVAL, ENEMY_FIRE_RANGE, ENEMY_SHOT_SPEED, enemiesBetween, enemyShotHitsJet, type EnemyShot } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
+
+export const HEALTH_MAX = 100;
+export const ENEMY_HIT_DAMAGE = 10;
 import { FIRE_COOLDOWN, SHOT_RANGE, SHOT_SPEED, shotHits, type Shot } from "./projectile";
 
 export type Phase = "flying" | "crashed";
-export type CrashCause = "bank" | "obstacle" | "fuel";
+export type CrashCause = "bank" | "obstacle" | "fuel" | "shot";
 
 export interface GameState {
   phase: Phase;
@@ -25,10 +28,12 @@ export interface GameState {
   fuel: number;
   /** Shots fired by enemies, moving toward the jet. */
   enemyShots: EnemyShot[];
+  /** Health points, from 0 to HEALTH_MAX. */
+  health: number;
 }
 
 export function newGame(): GameState {
-  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [] };
+  return { phase: "flying", jet: createJetState(riverCenter(0)), distance: 0, crashCause: null, objects: [], shots: [], fireCooldown: 0, bonus: 0, fuel: FUEL_MAX, enemyShots: [], health: HEALTH_MAX };
 }
 
 /** Advance one simulation step. Nothing moves once crashed. */
@@ -44,6 +49,8 @@ export function stepGame(state: GameState, controls: Controls, dt: number): void
   moveBoats(state.objects, dt);
   updateShots(state, controls.fire, dt);
   updateEnemyFire(state, dt);
+  applyEnemyHits(state);
+  if (state.phase !== "flying") return;
   updateFuel(state, dt);
   if (state.crashCause === "fuel") return;
   for (const o of state.objects) {
@@ -129,4 +136,19 @@ function updateEnemyFire(state: GameState, dt: number): void {
   }
   for (const shot of state.enemyShots) shot.d -= ENEMY_SHOT_SPEED * dt;
   state.enemyShots = state.enemyShots.filter((shot) => shot.d > state.distance - 20);
+}
+
+/** Each enemy shot that hits the jet removes 10 health. At zero the flight ends. */
+function applyEnemyHits(state: GameState): void {
+  const kept: EnemyShot[] = [];
+  for (const shot of state.enemyShots) {
+    if (enemyShotHitsJet(shot, state.jet.x, state.distance)) {
+      state.health = Math.max(0, state.health - ENEMY_HIT_DAMAGE);
+      if (state.health <= 0) {
+        state.phase = "crashed";
+        state.crashCause = "shot";
+      }
+    } else kept.push(shot);
+  }
+  state.enemyShots = kept;
 }

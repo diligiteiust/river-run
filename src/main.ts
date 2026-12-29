@@ -65,7 +65,7 @@ function frame(now: number): void {
   }
   if (wasFlying && game.phase === "crashed") {
     crashTime = now;
-    screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance, game.bonus)}`, game.crashCause === "fuel" ? "OUT OF FUEL" : "CRASHED");
+    screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance, game.bonus)}`, game.crashCause === "fuel" ? "OUT OF FUEL" : game.crashCause === "shot" ? "SHOT DOWN" : "CRASHED");
   }
   river.update(game.distance);
   objectsView.sync(game.objects);
@@ -91,7 +91,7 @@ function frame(now: number): void {
     exhaust.scale.setScalar(0.6 + (game.jet.speed / 48) * 0.8);
   }
 
-  hud.update(game.distance, game.bonus, game.fuel);
+  hud.update(game.distance, game.bonus, game.fuel, game.health);
   view.follow(game.jet.x);
   view.render();
   requestAnimationFrame(frame);

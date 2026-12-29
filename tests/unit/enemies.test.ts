@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIRST_ENEMY, enemiesBetween, enemyAt } from "../../src/game/enemies";
 import { FIRST_MOVING } from "../../src/game/moving";
-import { newGame, stepGame } from "../../src/game/state";
+import { ENEMY_HIT_DAMAGE, HEALTH_MAX, newGame, restart, stepGame } from "../../src/game/state";
 import { riverSlice } from "../../src/game/river";
 import { pilot } from "./pilot";
 import { JET_HALF_WIDTH } from "../../src/game/jet";
@@ -53,5 +53,51 @@ describe("enemy fire", () => {
     }
     expect(fired).toBe(true);
     expect(movedToward).toBe(true);
+  });
+});
+
+describe("health", () => {
+  it("starts full and loses 10% when an enemy shot hits", () => {
+    const g = newGame();
+    expect(g.health).toBe(HEALTH_MAX);
+    g.enemyShots.push({ x: g.jet.x, d: g.distance });
+    stepGame(g, pilot(g), 1 / 60);
+    expect(g.health).toBe(HEALTH_MAX - ENEMY_HIT_DAMAGE);
+    expect(g.phase).toBe("flying");
+  });
+
+  it("does not lose health when the jet steers out of the shot's path", () => {
+    const g = newGame();
+    g.enemyShots.push({ x: g.jet.x + 12, d: g.distance });
+    stepGame(g, pilot(g), 1 / 60);
+    expect(g.health).toBe(HEALTH_MAX);
+    expect(g.phase).toBe("flying");
+  });
+
+  it("ends the flight with SHOT DOWN after ten hits", () => {
+    const g = newGame();
+    for (let i = 0; i < 10; i++) {
+      g.enemyShots.push({ x: g.jet.x, d: g.distance });
+      stepGame(g, { left: false, right: false, faster: false, slower: false, fire: false }, 1 / 60);
+    }
+    expect(g.health).toBe(0);
+    expect(g.phase).toBe("crashed");
+    expect(g.crashCause).toBe("shot");
+  });
+
+  it("resets health on restart", () => {
+    const g = newGame();
+    g.health = 20;
+    g.phase = "crashed";
+    expect(restart(g).health).toBe(HEALTH_MAX);
+  });
+
+  it("still ends the flight immediately on a bank crash", () => {
+    const g = newGame();
+    for (let i = 0; i < 600 && g.phase === "flying"; i++) {
+      stepGame(g, { left: true, right: false, faster: false, slower: false, fire: false }, 1 / 60);
+    }
+    expect(g.crashCause).toBe("bank");
+    expect(g.health).toBe(HEALTH_MAX);
   });
 });

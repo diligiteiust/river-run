@@ -1,11 +1,13 @@
 import { displayDistance, scoreFor } from "../game/scoring";
 import { FUEL_MAX } from "../game/fuel";
+import { HEALTH_MAX } from "../game/state";
 
 /** Distance and score readout shown while flying and after a crash. */
 export class Hud {
   private distance: HTMLSpanElement;
   private score: HTMLSpanElement;
   private fuel: HTMLDivElement;
+  private health: HTMLDivElement;
 
   constructor(root: HTMLElement) {
     const bar = document.createElement("div");
@@ -23,15 +25,27 @@ export class Hud {
       '<div class="fuel" style="height:100%;width:100%;background:#f2c230"></div></div>';
     root.appendChild(fuelBox);
     this.fuel = fuelBox.querySelector(".fuel")!;
+    const healthBox = document.createElement("div");
+    healthBox.style.cssText =
+      "position:absolute;bottom:72px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;" +
+      "font-size:20px;font-weight:600;text-shadow:0 2px 4px rgba(0,0,0,0.6)";
+    healthBox.innerHTML =
+      '<span>HEALTH</span><div style="width:260px;height:18px;border:2px solid #fff;border-radius:4px;background:rgba(0,0,0,0.35);overflow:hidden">' +
+      '<div class="health" style="height:100%;width:100%;background:#3ecf6a"></div></div>';
+    root.appendChild(healthBox);
+    this.health = healthBox.querySelector(".health")!;
     this.distance = bar.querySelector(".d")!;
     this.score = bar.querySelector(".s")!;
   }
 
-  update(distance: number, bonus = 0, fuel = FUEL_MAX): void {
+  update(distance: number, bonus = 0, fuel = FUEL_MAX, health = HEALTH_MAX): void {
     this.distance.textContent = String(displayDistance(distance));
     this.score.textContent = String(scoreFor(distance, bonus));
     const frac = Math.max(0, fuel / FUEL_MAX);
     this.fuel.style.width = (frac * 100).toFixed(1) + "%";
     this.fuel.style.background = frac < 0.25 ? "#e8412c" : "#f2c230";
+    const hp = Math.max(0, health / HEALTH_MAX);
+    this.health.style.width = (hp * 100).toFixed(1) + "%";
+    this.health.style.background = hp <= 0.3 ? "#e8412c" : "#3ecf6a";
   }
 }
