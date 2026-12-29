@@ -2,7 +2,7 @@
 
 River Run is a 3D browser game inspired by the classic river shooter. You fly a jet over a winding river, steer between the banks, and try to fly as far as you can. The further you fly, the harder it gets.
 
-**Status:** Phase 2 (Obstacles, shooting, difficulty, and fuel) is playable: everything from Phase 1, plus rocks and ships to dodge or shoot, difficulty that rises with distance, and a fuel gauge with fuel depots.
+**Status:** Phase 3 (Moving obstacles) is playable: everything from Phase 2, plus orange boats that appear further along and cross the river. Dodge them or shoot them for points.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ Then open the local address it prints (usually http://localhost:5173).
 | Shoot | Space or F |
 | Restart after a crash | R, Enter, or Space |
 
-Space shoots while flying and restarts only after a crash. Fuel drains over time. Fly over a yellow fuel depot to refuel. Running out of fuel ends the flight. Shooting a depot gives points, but removes it.
+Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. Fly over a yellow fuel depot to refuel. Running out of fuel ends the flight. Shooting a depot gives points, but removes it.
 
 The game pauses while the browser tab is hidden.
 
