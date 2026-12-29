@@ -11,6 +11,7 @@ import { Hud } from "./ui/hud";
 import { displayDistance, scoreFor } from "./game/scoring";
 import { nextScreen, simulationRuns, type Screen } from "./game/flow";
 import { loadHighScores, recordHighScore, type HighScore } from "./game/highscores";
+import { GameAudio } from "./audio/audio";
 
 const STEP = 1 / 60; // fixed simulation step
 
@@ -26,7 +27,7 @@ const ui = document.getElementById("ui")!;
 const hud = new Hud(ui);
 const hint = document.createElement("div");
 hint.style.cssText = "position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:16px;opacity:0.85;text-shadow:0 2px 4px rgba(0,0,0,0.6)";
-hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down    Space or F: shoot    P or Esc: pause";
+hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down    Space or F: shoot    P or Esc: pause    M: mute";
 ui.appendChild(hint);
 
 let game = newGame();
@@ -38,6 +39,29 @@ let crashTime = 0;
 let tabHidden = document.hidden;
 let scores: HighScore[] = loadHighScores(safeStorage());
 let lastNewBest = false;
+const audio = new GameAudio(safeStorage());
+let prevShots = 0;
+let prevBonus = 0;
+let prevFuel = game.fuel;
+let prevHealth = game.health;
+
+const muteBtn = document.createElement("button");
+muteBtn.style.cssText = "position:absolute;top:52px;right:20px;pointer-events:auto;font-size:22px;background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.6);border-radius:8px;padding:4px 10px;cursor:pointer";
+function refreshMute(): void {
+  muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+  muteBtn.title = audio.muted ? "Unmute (M)" : "Mute (M)";
+}
+refreshMute();
+muteBtn.addEventListener("click", () => { audio.unlock(); audio.toggleMute(); refreshMute(); });
+ui.appendChild(muteBtn);
+
+function unlockAudio(): void {
+  audio.unlock();
+  if (screen === "playing") audio.startMusic();
+}
+window.addEventListener("keydown", unlockAudio);
+window.addEventListener("pointerdown", unlockAudio);
+
 
 function safeStorage(): Storage | null {
   try {
@@ -63,10 +87,13 @@ function beginFlight(): void {
   last = performance.now();
   screen = "playing";
   screens.hide();
+  audio.startMusic();
+  prevShots = 0; prevBonus = 0; prevFuel = game.fuel; prevHealth = game.health;
 }
 
 function goMenu(): void {
   screen = "menu";
+  audio.stopMusic();
   game = newGame();
   clearViews();
   roll = 0;
@@ -94,6 +121,10 @@ function frame(now: number): void {
   if (!simulationRuns(screen, tabHidden)) accumulator = 0;
 
   if (keyboard.take("start") && screen === "menu") beginFlight();
+  if (keyboard.take("mute")) {
+    audio.toggleMute();
+    refreshMute();
+  }
   if (keyboard.take("pause")) {
     if (screen === "playing") {
       screen = nextScreen(screen, "pause");
@@ -115,7 +146,18 @@ function frame(now: number): void {
       accumulator -= STEP;
     }
   }
+  if (game.shots.length > prevShots) audio.shoot();
+  if (game.bonus > prevBonus) audio.explosion();
+  if (game.fuel > prevFuel + 0.4) audio.refuel();
+  if (game.health < prevHealth) audio.hit();
+  prevShots = game.shots.length;
+  prevBonus = game.bonus;
+  prevFuel = game.fuel;
+  prevHealth = game.health;
+
   if (wasFlying && game.phase === "crashed" && screen === "playing") {
+    audio.crash();
+    audio.stopMusic();
     crashTime = now;
     screen = nextScreen(screen, "crashed");
     const distance = displayDistance(game.distance);
