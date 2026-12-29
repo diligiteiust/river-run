@@ -42,11 +42,11 @@ Built (Phase 5 in progress, playable locally, not released):
 
 Planned:
 
-- Web release, if Artur decides to publish. His chosen release is his own Diligite Iustitiam website (repo diligiteiust/mainwebsite) and a public GitHub repo, diligiteiust/river-run. Nothing is published yet.
+- Web release, if Artur decides to publish. His chosen release is his own Diligite Iustitiam website (repo diligiteiust/mainwebsite) and a public GitHub repo, diligiteiust/river-run. The source is on GitHub; the game is not on the website yet.
 
 ## Pricing / links
 
-TBD
+- GitHub: https://github.com/diligiteiust/river-run
 
 ## Screenshots / assets
 
@@ -60,4 +60,4 @@ All visuals are original, built from simple 3D shapes in code (jet, river, banks
 
 ## Latest release highlights
 
-No public release yet. Phase 5 polish built so far (2026-12-28): start menu, pause, game-over screen, local top 5 high scores, original procedural sound and music with mute, and modest visual polish. The earlier flight, obstacles, fuel, boats, enemies, and health are unchanged. Top-speed steering and the better graphics are done. Publishing is still open.
+No public release yet. Phase 5 polish built so far (2026-12-28): start menu, pause, game-over screen, local top 5 high scores, original procedural sound and music with mute, and modest visual polish. The earlier flight, obstacles, fuel, boats, enemies, and health are unchanged. Top-speed steering and the better graphics are done. The source is now public on GitHub; the website release is still open.
