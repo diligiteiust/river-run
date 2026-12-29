@@ -120,8 +120,8 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 - [x] T040 [US5] Add start menu, pause, controls help, and game-over screen
 - [x] T041 [US5] Add local high scores in `localStorage`
 - [ ] T042 [US5] Check performance (about 60 fps on a mid-range laptop) and test in Chrome, Safari, and Firefox
-- [ ] T043 [US5] Deploy the static build to the web (hosting TBD) and record the link
-- [ ] T044 [US5] Update `WEBSITE_BRIEF.md` with release highlights, screenshots, and the link; commit
+- [x] T043 [US5] Deploy the static build to the web and record the link: https://diligiteiustitiam.world/river-run/ (intro: https://diligiteiustitiam.world/games/)
+- [x] T044 [US5] Update `WEBSITE_BRIEF.md` with release highlights, screenshots, and the link; commit
 
 **Checkpoint**: River Run is released on the web.
 

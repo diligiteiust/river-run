@@ -2,9 +2,11 @@
 
 River Run is a 3D browser game inspired by the classic river shooter. You fly a jet over a winding river, steer between the banks, and try to fly as far as you can. The further you fly, the harder it gets.
 
+[Play online](https://diligiteiustitiam.world/river-run/)
+
 GitHub: [https://github.com/diligiteiust/river-run](https://github.com/diligiteiust/river-run)
 
-**Status:** Phase 5 polish is partly built and playable locally, not released. The game opens on a start menu with controls help and the local top 5 high scores. P or Esc pauses and resumes, and the flight also pauses while the browser tab is hidden. After a crash, the game-over screen shows the distance, the score, and the top 5 high scores, and lets you fly again or return to the menu. Sound effects and music are original, generated with the Web Audio API, and start after the first key press or click. M or the on-screen icon mutes, and the mute choice is remembered. Visual polish adds a sky gradient, water shimmer, explosion particles, and HUD styling. Sideways steering stays the same up to cruise speed and gets faster as the jet speeds up, so at top speed it can follow the sharpest bends. Both banks have low-poly trees (pines, oaks, and poplars) and small houses, and boats, ships, and enemies have shaped hulls. The game is not released yet.
+**Status:** River Run is released and playable online. The game opens on a start menu with controls help and the local top 5 high scores. P or Esc pauses and resumes, and the flight also pauses while the browser tab is hidden. After a crash, the game-over screen shows the distance, the score, and the top 5 high scores, and lets you fly again or return to the menu. Sound effects and music are original, generated with the Web Audio API, and start after the first key press or click. M or the on-screen icon mutes, and the mute choice is remembered. Visual polish adds a sky gradient, water shimmer, explosion particles, and HUD styling. Sideways steering stays the same up to cruise speed and gets faster as the jet speeds up, so at top speed it can follow the sharpest bends. Both banks have low-poly trees (pines, oaks, and poplars) and small houses, and boats, ships, and enemies have shaped hulls.
 
 ## Requirements
 

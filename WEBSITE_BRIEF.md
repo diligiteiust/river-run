@@ -14,7 +14,7 @@ Web browser game, no install. Target: current desktop Chrome, Safari, and Firefo
 
 ## Key features
 
-Built (Phase 5 in progress, playable locally, not released):
+Built (first public release):
 
 - 3D flight in a jet over a winding river with turns and banks
 - Steer left and right, and speed up or slow down, with the keyboard
@@ -40,12 +40,12 @@ Built (Phase 5 in progress, playable locally, not released):
 - Boats with a shaped hull, cabin, color stripes, and a small wake; ships and enemies also have shaped hulls and extra detail
 - Hemisphere light plus a sun, distance fog matched to the sky, shaded water, and banks with a sandy shore and rolling ground
 
-Planned:
-
-- Web release, if Artur decides to publish. His chosen release is his own Diligite Iustitiam website (repo diligiteiust/mainwebsite) and a public GitHub repo, diligiteiust/river-run. The source is on GitHub; the game is not on the website yet.
+Released on the Diligite Iustitiam website (repo diligiteiust/mainwebsite), with source in the public GitHub repo diligiteiust/river-run.
 
 ## Pricing / links
 
+- Play online: https://diligiteiustitiam.world/river-run/
+- Intro page: https://diligiteiustitiam.world/games/
 - GitHub: https://github.com/diligiteiust/river-run
 
 ## Screenshots / assets
@@ -60,4 +60,12 @@ All visuals are original, built from simple 3D shapes in code (jet, river, banks
 
 ## Latest release highlights
 
-No public release yet. Phase 5 polish built so far (2026-12-28): start menu, pause, game-over screen, local top 5 high scores, original procedural sound and music with mute, and modest visual polish. The earlier flight, obstacles, fuel, boats, enemies, and health are unchanged. Top-speed steering and the better graphics are done. The source is now public on GitHub; the website release is still open.
+**First public release (2026-12-28):** River Run is playable at https://diligiteiustitiam.world/river-run/, and its source is public on GitHub.
+
+- **Phase 1:** Fly a 3D jet over a winding river, control speed, avoid the banks, and score by distance.
+- **Phase 2:** Dodge or shoot rocks and ships. The river narrows and obstacles become more frequent further on, and fuel must be refilled at depots.
+- **Phase 3:** Moving boats cross the river further along; dodge them or shoot them for points.
+- **Phase 4:** Enemies warn before firing and can be destroyed. Each hit removes 10% health, and ten hits shoot the jet down.
+- **Phase 5:** Start menu, pause, game-over screen, local top 5 high scores, original sound effects and music with mute, and steering that gets faster above cruise speed.
+- **Graphics upgrade:** Trees and houses line both banks, boats, ships, and enemies have more detailed models, and lighting, fog, water, and terrain are improved.
+- **Fixes:** Widened the river, matched bank collisions to the drawn wings, stopped development updates from ending flights mid-flight, made fuel depots smaller marked pads, and added a low-fuel warning.
