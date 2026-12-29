@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { JET_HALF_WIDTH, JET_WINGTIP_HALF_LENGTH } from "../game/jet";
 
 /** Simple original jet built from primitive shapes. Nose points along -z. */
 export function createJet(): THREE.Group {
@@ -22,16 +23,18 @@ export function createJet(): THREE.Group {
   jet.add(canopy);
 
   const wingShape = new THREE.Shape();
+  // Center the wingtips on the jet, where bank collisions check the river.
   wingShape.moveTo(0, -1.1);
-  wingShape.lineTo(3.2, 1.0);
-  wingShape.lineTo(3.2, 1.5);
+  wingShape.lineTo(JET_HALF_WIDTH, -JET_WINGTIP_HALF_LENGTH);
+  wingShape.lineTo(JET_HALF_WIDTH, JET_WINGTIP_HALF_LENGTH);
   wingShape.lineTo(0, 1.3);
-  wingShape.lineTo(-3.2, 1.5);
-  wingShape.lineTo(-3.2, 1.0);
+  wingShape.lineTo(-JET_HALF_WIDTH, JET_WINGTIP_HALF_LENGTH);
+  wingShape.lineTo(-JET_HALF_WIDTH, -JET_WINGTIP_HALF_LENGTH);
   wingShape.closePath();
   const wings = new THREE.Mesh(new THREE.ExtrudeGeometry(wingShape, { depth: 0.12, bevelEnabled: false }), body);
   wings.rotation.x = Math.PI / 2;
   wings.position.y = -0.05;
+  wings.name = "wings";
   jet.add(wings);
 
   const tailShape = new THREE.Shape();

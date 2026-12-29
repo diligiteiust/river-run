@@ -85,6 +85,9 @@ function frame(now: number): void {
     jetModel.rotation.x = t * 0.4;
   }
   jetModel.position.x = game.jet.x;
+  // Keep the banked wings at the same horizontal span used for bank collisions.
+  const wings = jetModel.getObjectByName("wings");
+  if (wings) wings.scale.x = game.phase === "flying" ? 1 / Math.cos(roll) : 1;
   const exhaust = jetModel.getObjectByName("exhaust");
   if (exhaust) {
     exhaust.visible = game.phase === "flying";
