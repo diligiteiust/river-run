@@ -4,11 +4,13 @@ import { RiverView } from "./render/river";
 import { ObjectsView } from "./render/objects";
 import { ShotsView } from "./render/shots";
 import { EnemyShotsView } from "./render/enemyShots";
-import { newGame, restart, stepGame } from "./game/state";
+import { newGame, stepGame } from "./game/state";
 import { Keyboard } from "./input/keyboard";
 import { Screens } from "./ui/screens";
 import { Hud } from "./ui/hud";
 import { displayDistance, scoreFor } from "./game/scoring";
+import { nextScreen, simulationRuns, type Screen } from "./game/flow";
+import { loadHighScores, recordHighScore, type HighScore } from "./game/highscores";
 
 const STEP = 1 / 60; // fixed simulation step
 
@@ -21,51 +23,108 @@ const shotsView = new ShotsView(river.group);
 const enemyShotsView = new EnemyShotsView(river.group);
 const keyboard = new Keyboard();
 const ui = document.getElementById("ui")!;
-const screens = new Screens(ui);
 const hud = new Hud(ui);
 const hint = document.createElement("div");
 hint.style.cssText = "position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:16px;opacity:0.85;text-shadow:0 2px 4px rgba(0,0,0,0.6)";
-hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down    Space or F: shoot";
+hint.textContent = "← → or A D: steer    ↑ ↓ or W S: speed up / slow down    Space or F: shoot    P or Esc: pause";
 ui.appendChild(hint);
 
 let game = newGame();
+let screen: Screen = "menu";
 let last = performance.now();
 let accumulator = 0;
 let roll = 0;
 let crashTime = 0;
+let tabHidden = document.hidden;
+let scores: HighScore[] = loadHighScores(safeStorage());
+let lastNewBest = false;
 
-// Pause while the tab is hidden so the jet does not crash unseen.
-let paused = document.hidden;
-document.addEventListener("visibilitychange", () => {
-  paused = document.hidden;
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function clearViews(): void {
+  objectsView.clear();
+  shotsView.clear();
+  enemyShotsView.clear();
+}
+
+function beginFlight(): void {
+  game = newGame();
+  clearViews();
+  roll = 0;
+  crashTime = 0;
+  jetModel.rotation.set(0, 0, 0);
+  accumulator = 0;
   last = performance.now();
+  screen = "playing";
+  screens.hide();
+}
+
+function goMenu(): void {
+  screen = "menu";
+  game = newGame();
+  clearViews();
+  roll = 0;
+  jetModel.rotation.set(0, 0, 0);
+  screens.showMenu(scores);
+}
+
+const screens = new Screens(ui, {
+  start: () => { if (screen === "menu") beginFlight(); },
+  resume: () => { if (screen === "paused") { screen = "playing"; screens.hide(); last = performance.now(); } },
+  menu: () => { if (screen === "paused" || screen === "over") goMenu(); },
+  restart: () => { if (screen === "over") beginFlight(); },
+});
+screens.showMenu(scores);
+
+document.addEventListener("visibilitychange", () => {
+  tabHidden = document.hidden;
+  last = performance.now();
+  accumulator = 0;
 });
 
 function frame(now: number): void {
   accumulator += Math.min((now - last) / 1000, 0.25);
   last = now;
-  if (paused) accumulator = 0;
+  if (!simulationRuns(screen, tabHidden)) accumulator = 0;
 
-  if (keyboard.takeRestart() && game.phase === "crashed") {
-    game = restart(game);
-    objectsView.clear();
-    shotsView.clear();
-    enemyShotsView.clear();
-    screens.hide();
-    roll = 0;
-    crashTime = 0;
-    jetModel.rotation.set(0, 0, 0);
+  if (keyboard.take("start") && screen === "menu") beginFlight();
+  if (keyboard.take("pause")) {
+    if (screen === "playing") {
+      screen = nextScreen(screen, "pause");
+      screens.showPause();
+    } else if (screen === "paused") {
+      screen = nextScreen(screen, "resume");
+      screens.hide();
+      last = performance.now();
+    }
   }
+  if (keyboard.take("restart") && screen === "over") beginFlight();
+  keyboard.clearPressed();
 
   const controls = keyboard.controls();
   const wasFlying = game.phase === "flying";
-  while (accumulator >= STEP) {
-    stepGame(game, controls, STEP);
-    accumulator -= STEP;
+  if (simulationRuns(screen, tabHidden)) {
+    while (accumulator >= STEP) {
+      stepGame(game, controls, STEP);
+      accumulator -= STEP;
+    }
   }
-  if (wasFlying && game.phase === "crashed") {
+  if (wasFlying && game.phase === "crashed" && screen === "playing") {
     crashTime = now;
-    screens.showCrash(`Distance ${displayDistance(game.distance)}   Score ${scoreFor(game.distance, game.bonus)}`, game.crashCause === "fuel" ? "OUT OF FUEL" : game.crashCause === "shot" ? "SHOT DOWN" : "CRASHED");
+    screen = nextScreen(screen, "crashed");
+    const distance = displayDistance(game.distance);
+    const score = scoreFor(game.distance, game.bonus);
+    const recorded = recordHighScore(safeStorage(), { distance, score });
+    scores = recorded.scores;
+    lastNewBest = recorded.newBest;
+    const title = game.crashCause === "fuel" ? "OUT OF FUEL" : game.crashCause === "shot" ? "SHOT DOWN" : "CRASHED";
+    screens.showCrash(`Distance ${distance}   Score ${score}`, title, scores, lastNewBest);
   }
   river.update(game.distance);
   objectsView.sync(game.objects);
@@ -73,27 +132,26 @@ function frame(now: number): void {
   enemyShotsView.sync(game.enemyShots);
 
   if (game.phase === "flying") {
-    const targetRoll = ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45;
+    const targetRoll = screen === "playing" ? ((controls.left ? 1 : 0) - (controls.right ? 1 : 0)) * 0.45 : 0;
     roll += (targetRoll - roll) * 0.15;
     jetModel.rotation.z = roll;
     jetModel.position.y = 1.6 + Math.sin(now / 500) * 0.08;
   } else {
-    // Crash: drop onto the bank and tip over.
     const t = Math.min((now - crashTime) / 700, 1);
     jetModel.position.y = 1.6 - t * 1.1;
     jetModel.rotation.z = roll + t * 1.2;
     jetModel.rotation.x = t * 0.4;
   }
   jetModel.position.x = game.jet.x;
-  // Keep the banked wings at the same horizontal span used for bank collisions.
   const wings = jetModel.getObjectByName("wings");
   if (wings) wings.scale.x = game.phase === "flying" ? 1 / Math.cos(roll) : 1;
   const exhaust = jetModel.getObjectByName("exhaust");
   if (exhaust) {
-    exhaust.visible = game.phase === "flying";
+    exhaust.visible = game.phase === "flying" && screen === "playing";
     exhaust.scale.setScalar(0.6 + (game.jet.speed / 48) * 0.8);
   }
 
+  hud.setVisible(screen === "playing" || screen === "paused");
   hud.update(game.distance, game.bonus, game.fuel, game.health);
   view.follow(game.jet.x);
   view.render();

@@ -1,15 +1,23 @@
 import type { Controls } from "../game/jet";
 
+export type KeyAction = "restart" | "pause" | "mute" | "menu" | "start";
+
 /** Keyboard state mapped to game actions. Arrow keys or WASD; R, Enter, or Space restart. */
 export class Keyboard {
   private down = new Set<string>();
-  private restartPressed = false;
+  private pressed: KeyAction[] = [];
 
   constructor(target: Window = window) {
     target.addEventListener("keydown", (e) => {
       const k = e as KeyboardEvent;
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(k.code)) k.preventDefault();
-      if (!k.repeat && ["KeyR", "Enter", "Space"].includes(k.code)) this.restartPressed = true;
+      if (!k.repeat) {
+        if (["KeyR", "Enter", "Space"].includes(k.code)) this.pressed.push("restart");
+        if (k.code === "Enter" || k.code === "Space") this.pressed.push("start");
+        if (k.code === "KeyP" || k.code === "Escape") this.pressed.push("pause");
+        if (k.code === "KeyM") this.pressed.push("mute");
+        if (k.code === "Escape") this.pressed.push("menu");
+      }
       this.down.add(k.code);
     });
     target.addEventListener("keyup", (e) => this.down.delete((e as KeyboardEvent).code));
@@ -27,10 +35,14 @@ export class Keyboard {
     };
   }
 
-  /** True once per restart key press. */
-  takeRestart(): boolean {
-    const r = this.restartPressed;
-    this.restartPressed = false;
-    return r;
+  take(action: KeyAction): boolean {
+    const i = this.pressed.indexOf(action);
+    if (i < 0) return false;
+    this.pressed.splice(i, 1);
+    return true;
+  }
+
+  clearPressed(): void {
+    this.pressed = [];
   }
 }
