@@ -7,7 +7,19 @@ export class View {
   readonly renderer: THREE.WebGLRenderer;
 
   constructor() {
-    this.scene.background = new THREE.Color(0x8fc4e8);
+    const sky = document.createElement("canvas");
+    sky.width = 4;
+    sky.height = 256;
+    const g = sky.getContext("2d")!;
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, "#3d7eb8");
+    grad.addColorStop(0.55, "#8fc4e8");
+    grad.addColorStop(1, "#d7eef8");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 4, 256);
+    const skyTex = new THREE.CanvasTexture(sky);
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    this.scene.background = skyTex;
     this.scene.fog = new THREE.Fog(0x8fc4e8, 90, 220);
 
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 400);

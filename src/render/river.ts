@@ -7,6 +7,7 @@ const BEHIND = 40; // keep river this far behind the jet
 const AHEAD = 240; // and this far ahead
 const LAND_EDGE = 160; // terrain extends this far to each side
 const BANK_RISE = 1.2;
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1f6fb2, roughness: 0.22, metalness: 0.15 });
 
 /** Builds one chunk of river, banks, and terrain covering distances [start, start + CHUNK_LEN]. */
 function buildChunk(start: number): THREE.Group {
@@ -36,7 +37,7 @@ function buildChunk(start: number): THREE.Group {
     g.computeVertexNormals();
     return new THREE.Mesh(g, mat);
   };
-  group.add(mesh(water, wi, new THREE.MeshStandardMaterial({ color: 0x1f6fb2, roughness: 0.25, metalness: 0.1 })));
+  group.add(mesh(water, wi, waterMat));
   group.add(mesh(land, li, new THREE.MeshStandardMaterial({ color: 0x4f8a3c, roughness: 0.9, side: THREE.DoubleSide })));
   group.add(mesh(banks, bi, new THREE.MeshStandardMaterial({ color: 0x8a6a3f, roughness: 1, side: THREE.DoubleSide })));
   return group;
@@ -59,6 +60,11 @@ export class RiverView {
 
   constructor(scene: THREE.Scene) {
     scene.add(this.group);
+  }
+
+  shimmer(time: number): void {
+    const pulse = 0.5 + 0.5 * Math.sin(time * 1.7);
+    waterMat.color.setRGB(0.10 + pulse * 0.04, 0.40 + pulse * 0.06, 0.66 + pulse * 0.08);
   }
 
   update(distance: number): void {

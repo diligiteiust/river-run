@@ -12,6 +12,7 @@ import { displayDistance, scoreFor } from "./game/scoring";
 import { nextScreen, simulationRuns, type Screen } from "./game/flow";
 import { loadHighScores, recordHighScore, type HighScore } from "./game/highscores";
 import { GameAudio } from "./audio/audio";
+import { Particles } from "./render/particles";
 
 const STEP = 1 / 60; // fixed simulation step
 
@@ -22,6 +23,8 @@ const river = new RiverView(view.scene);
 const objectsView = new ObjectsView(river.group);
 const shotsView = new ShotsView(river.group);
 const enemyShotsView = new EnemyShotsView(river.group);
+const particles = new Particles(river.group);
+let seenDestroyed = new Set<number>();
 const keyboard = new Keyboard();
 const ui = document.getElementById("ui")!;
 const hud = new Hud(ui);
@@ -73,6 +76,8 @@ function safeStorage(): Storage | null {
 
 function clearViews(): void {
   objectsView.clear();
+  particles.clear();
+  seenDestroyed = new Set();
   shotsView.clear();
   enemyShotsView.clear();
 }
@@ -168,6 +173,18 @@ function frame(now: number): void {
     const title = game.crashCause === "fuel" ? "OUT OF FUEL" : game.crashCause === "shot" ? "SHOT DOWN" : "CRASHED";
     screens.showCrash(`Distance ${distance}   Score ${score}`, title, scores, lastNewBest);
   }
+  for (const o of game.objects) {
+    if (o.destroyed && !seenDestroyed.has(o.id)) {
+      seenDestroyed.add(o.id);
+      particles.explode(o.x, o.d);
+    }
+  }
+  if (game.phase === "crashed" && crashTime && !seenDestroyed.has(-1)) {
+    seenDestroyed.add(-1);
+    particles.explode(game.jet.x, game.distance);
+  }
+  particles.update(1 / 60);
+  river.shimmer(now / 1000);
   river.update(game.distance);
   objectsView.sync(game.objects);
   shotsView.sync(game.shots);
