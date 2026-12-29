@@ -64,6 +64,8 @@ All visuals are original, built from simple 3D shapes in code (jet, river, banks
 
 ## Latest release highlights
 
+**Phase 6 gameplay features (2026-12-29, not yet on the live website):** Added five new features to make flights more varied: floating power-ups (shield, spread shot, and repair kit), tree-covered islands that split the river into two channels, multi-hit bridges that span the river and must be shot down (500 points), armored boss dreadnought encounters with telegraphed twin-turret volleys (1500 points, pausing fuel drain and the speed checkpoint timer while active), and a smooth day-to-sunset-to-night-to-dawn cycle with a jet headlight for night readability.
+
 **Scoring update (2026-12-29, not yet on the live website):** Distance now gives 1 point per 4 units, so destroying objects is worth clearly more than passing them. Destroying objects in a row adds a combo bonus, and reaching each 1000-distance checkpoint within 30 seconds of flight awards 250 points. Award popups, a checkpoint timer, and a game-over breakdown were added. High scores start fresh on the new scale; older scores are kept but no longer shown.
 
 

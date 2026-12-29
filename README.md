@@ -50,15 +50,23 @@ Then open the local address it prints (usually http://localhost:5173).
 
 Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. To refuel, fly over one of the yellow fuel pads. Each pad covers only part of the river's width and has two bright yellow markers, so steer toward it. Running out of fuel ends the flight. Below 25% fuel, the fuel gauge flashes LOW FUEL and the game beeps, unless sound is muted. Shooting a depot gives 50 points, but removes it so you can no longer refuel there.
 
-Later, dark red enemies appear. An enemy turns yellow just before it fires, and its shot keeps the position the jet was in when the warning started. Steer out of that line to dodge. Each enemy shot that hits removes 10 health from the HEALTH bar. Ten hits end the flight with SHOT DOWN. Hitting a bank, rock, ship, or boat, or running out of fuel, still ends the flight immediately. Health returns to 100 on restart. There are no health pickups.
+Later, dark red enemies appear. An enemy turns yellow just before it fires, and its shot keeps the position the jet was in when the warning started. Steer out of that line to dodge. Each enemy shot that hits removes 10 health from the HEALTH bar. Ten hits end the flight with SHOT DOWN. Hitting a bank, rock, ship, or boat, or running out of fuel, still ends the flight immediately. Health returns to 100 on restart. Floating power-ups appear along the river: a **shield** absorbs one enemy shot or obstacle collision, **spread shot** fires three-way blasts for 10 seconds, and a **repair kit** restores 30 health (up to 100). Player shots pass safely over power-ups.
 
 Sideways steering is 16 units per second at cruise speed and below, and rises steadily to 30 units per second at top speed. That is faster than the river's center moves sideways through the sharpest bends, about 23 units per second, so a fast flight can follow those bends. Low-speed handling is unchanged.
 
 The scenery is original low-poly 3D built in code. Pines, round oaks, tall poplars, and small houses stand on both banks, placed differently along the river and kept off the water. Boats have a shaped hull, a striped side, a cabin with windows, and a small wake. Ships have a shaped hull, containers, and a bridge, and enemies have a shaped hull and deck. The scene uses a hemisphere light and a sun, distance fog that matches the sky, shaded water, and banks with a sandy shore and rolling ground.
 
+## New gameplay features
+
+- **Power-ups:** Shield (absorbs one hit or collision), Spread Shot (3-way shots for 10 seconds), and Repair Kit (+30 health).
+- **River islands:** Tree-covered low-poly islands split the river into two flyable channels while widening the banks around them.
+- **Bridges:** Span the full river and must be shot down (3 hits, 500 points); each hit flashes the center core.
+- **Boss encounters:** Armored dreadnought warships patrol the river and fire telegraphed twin-turret volleys (12 hits, 1500 points). Forward flight, fuel drain, and the speed checkpoint timer pause during the fight and resume on defeat.
+- **Changing time of day:** Smooth cycle through day, sunset, moonlit night, and dawn as distance increases, with a forward jet headlight keeping the river readable at night.
+
 ## Scoring
 
-Distance gives 1 point per 4 units flown. Destroying objects is worth more than flying past them: a rock gives 100 points, a ship 200, a moving boat 300, and an enemy 400. Destroying a fuel depot gives 50 points.
+Distance gives 1 point per 4 units flown. Destroying objects is worth more than flying past them: a rock gives 100 points, a ship 200, a moving boat 300, an enemy 400, a bridge 500, and a boss dreadnought 1500. Destroying a fuel depot gives 50 points.
 
 Destroying objects in a row builds a combo. If the next object, other than a fuel depot, is destroyed within 4 seconds of flight, the combo grows: the second kill in a row adds 25 bonus points, the third adds 50, and so on. Destroying a fuel depot does not start, extend, or break the combo.
 
