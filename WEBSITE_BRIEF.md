@@ -14,7 +14,7 @@ Web browser game, no install. Target: current desktop Chrome, Safari, and Firefo
 
 ## Key features
 
-Built (Phase 2, playable locally, not released):
+Built (Phase 3, playable locally, not released):
 
 - 3D flight in a jet over a winding river with turns and banks
 - Steer left and right, and speed up or slow down, with the keyboard
@@ -25,10 +25,10 @@ Built (Phase 2, playable locally, not released):
 - Difficulty rises with distance: obstacles appear more often and the river narrows, with a way through always left
 - Fuel gauge that drains over time; fly over a fuel depot to refuel; running out ends the flight with an OUT OF FUEL screen
 - Shooting a fuel depot gives points, but the depot is then gone
+- Moving boats appear further along, from about distance 2000, and cross the river; dodge them or shoot them for points
 
 Planned:
 
-- Moving obstacles to avoid or destroy
 - Enemies that shoot at the jet; dodge their fire and shoot back
 - Later polish: better graphics, sound, menus, and high scores
 
@@ -42,4 +42,4 @@ No screenshots saved in the repo yet. All visuals are original, built from simpl
 
 ## Latest release highlights
 
-No public release yet. Phase 2 is built (2026-12-28): fly a 3D jet over a scrolling, winding river, dodge or shoot rocks and ships, face a harder river the further you fly, and manage fuel by flying over depots.
+No public release yet. Phase 3 is built (2026-12-28): fly a 3D jet over a scrolling, winding river, dodge or shoot rocks and ships, face a harder river the further you fly, manage fuel by flying over depots, and later dodge or shoot boats that cross the river.
