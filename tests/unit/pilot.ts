@@ -66,6 +66,16 @@ export function pilot(g: GameState): Controls {
       target = ng.left >= ng.right ? (ns.left + next.x - next.halfWidth) / 2 : (ns.right + next.x + next.halfWidth) / 2;
     }
   }
+  const depot = g.objects.find((o) => o.kind === "depot" && !o.destroyed && o.d + 4 > g.distance && o.d - g.distance < 120);
+  if (depot) {
+    const blocking = g.objects.some((o) => !o.destroyed && o.kind !== "depot" &&
+      o.d + o.halfLength + 3 > g.distance && o.d - o.halfLength < depot.d + depot.halfLength &&
+      Math.abs(o.x - depot.x) < o.halfWidth + JET_HALF_WIDTH + 0.4);
+    const immediate = upcoming[0];
+    const dodgeFirst = !!immediate && immediate.d < depot.d && immediate.d - g.distance < 40 &&
+      Math.abs(immediate.x - depot.x) < immediate.halfWidth + Math.abs(g.jet.x - depot.x) + JET_HALF_WIDTH;
+    if (!blocking && !dodgeFirst) target = depot.x;
+  }
   const here = riverSlice(g.distance);
   target = Math.max(here.left + JET_HALF_WIDTH + 0.4, Math.min(here.right - JET_HALF_WIDTH - 0.4, target));
   target = avoidShots(g, target);
@@ -73,7 +83,7 @@ export function pilot(g: GameState): Controls {
   const boat = g.objects
     .filter((o) => o.kind === "boat" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 120)
     .sort((a, b) => a.d - b.d)[0];
-  const depotBlocks = boat ? g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < boat.d) : false;
+  const depotBlocks = boat ? g.objects.some((q) => q.kind === "depot" && !q.destroyed && q.d > g.distance && q.d < boat.d && Math.abs(q.x - g.jet.x) < q.halfWidth + 1) : false;
   const enemy = g.objects
     .filter((o) => o.kind === "enemy" && !o.destroyed && o.d > g.distance + 6 && o.d - g.distance < 90)
     .sort((a, b) => a.d - b.d)[0];

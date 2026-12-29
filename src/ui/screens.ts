@@ -28,7 +28,7 @@ export class Screens {
       '<div style="font-size:20px;margin-top:8px;opacity:0.9">Fly the river. Dodge, shoot, and survive.</div>' +
       '<button class="start" style="' + button + 'margin-top:22px">Start flight</button>' +
       '<div style="margin-top:18px;font-size:18px;line-height:1.6">' +
-      "← → or A D: steer<br>↑ ↓ or W S: speed up / slow down<br>Space or F: shoot<br>P or Esc: pause<br>M: mute" +
+      "← → or A D: steer<br>↑ ↓ or W S: speed up / slow down<br>Space or F: shoot<br>P or Esc: pause<br>M: mute<br>Fly over yellow pads to refuel" +
       "</div>" +
       '<div style="margin-top:18px;font-size:20px;font-weight:600">HIGH SCORES</div>' +
       '<div class="scores" style="font-size:18px;margin-top:6px;line-height:1.5"></div>';

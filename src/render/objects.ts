@@ -6,6 +6,7 @@ const hullMat = new THREE.MeshStandardMaterial({ color: 0x4b3a2f, roughness: 0.8
 const deckMat = new THREE.MeshStandardMaterial({ color: 0xc9b27c, roughness: 0.7 });
 
 const depotMat = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.6 });
+const depotMarkerMat = new THREE.MeshBasicMaterial({ color: 0xffe14d });
 const depotEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd8452b, roughness: 0.6 });
 
 
@@ -55,6 +56,15 @@ function createDepot(o: RiverObject): THREE.Object3D {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.32, 5), depotEdgeMat);
     bar.position.set(x * (o.halfWidth / 6), 0.15, 0);
     depot.add(bar);
+  }
+  // Upright markers make the smaller pad easy to spot from a distance.
+  for (const x of [-o.halfWidth, o.halfWidth]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 2.4, 6), depotMarkerMat);
+    post.position.set(x, 1.2, -o.halfLength);
+    depot.add(post);
+    const flag = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), depotMarkerMat);
+    flag.position.set(x, 2.5, -o.halfLength);
+    depot.add(flag);
   }
   return depot;
 }

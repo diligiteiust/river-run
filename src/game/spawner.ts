@@ -100,13 +100,38 @@ export function obstaclesBetween(from: number, to: number): RiverObject[] {
   return out;
 }
 
-/** Fuel depot number n: a pad spanning the river. */
+export const DEPOT_HALF_WIDTH = 3.5;
+
+/** Fuel depot number n: a small pad beside the river center, away from shots aimed at nearby obstacles. */
+const depotPositions = new Map<number, number>();
 export function depotAt(n: number): RiverObject {
   const d = FIRST_DEPOT + n * DEPOT_SPACING;
-  const s = riverSlice(d);
-  // Depots span the river, so any safe line over them refuels the jet.
-  const halfWidth = s.right - s.center - 0.4;
-  return { id: 100000 + n, kind: "depot", d, x: s.center, halfWidth, halfLength: 12, points: DEPOT_POINTS, destroyed: false };
+  let x = depotPositions.get(n);
+  if (x === undefined) {
+    const s = riverSlice(d);
+    const nearby = obstaclesBetween(d - 110, d + 110);
+    let best = Infinity;
+    const preferred = n % 2 === 0 ? -1 : 1;
+    for (const offset of [0, -2, 2, -4, 4, -6, 6]) {
+      const cx = s.center + offset;
+      let safe = true;
+      for (let dd = -20; dd <= 20; dd += 5) {
+        const t = riverSlice(d + dd);
+        if (cx - JET_HALF_WIDTH - 0.6 <= t.left || cx + JET_HALF_WIDTH + 0.6 >= t.right) safe = false;
+      }
+      if (!safe) continue;
+      let cost = Math.abs(offset) * 0.1 + (offset * preferred < 0 ? 0.05 : 0);
+      for (const o of nearby) {
+        const gap = Math.abs(cx - o.x);
+        if (gap < DEPOT_HALF_WIDTH + o.halfWidth + 1) cost += 3;
+        if (Math.abs(o.d - d) < 24 + o.halfLength && gap < JET_HALF_WIDTH + o.halfWidth + 1) cost += 20;
+      }
+      if (cost < best) { best = cost; x = cx; }
+    }
+    if (x === undefined) x = s.center;
+    depotPositions.set(n, x);
+  }
+  return { id: 100000 + n, kind: "depot", d, x, halfWidth: DEPOT_HALF_WIDTH, halfLength: 14, points: DEPOT_POINTS, destroyed: false };
 }
 
 /** Fuel depots with centers in [from, to]. */

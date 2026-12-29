@@ -1,5 +1,5 @@
 import { displayDistance, scoreFor } from "../game/scoring";
-import { FUEL_MAX } from "../game/fuel";
+import { FUEL_MAX, isLowFuel } from "../game/fuel";
 import { HEALTH_MAX } from "../game/state";
 
 /** Distance and score readout shown while flying and after a crash. */
@@ -8,6 +8,7 @@ export class Hud {
   private distance: HTMLSpanElement;
   private score: HTMLSpanElement;
   private fuel: HTMLDivElement;
+  private fuelBox: HTMLDivElement;
   private health: HTMLDivElement;
 
   constructor(root: HTMLElement) {
@@ -28,6 +29,7 @@ export class Hud {
       '<div class="fuel" style="height:100%;width:100%;background:#f2c230"></div></div>';
     root.appendChild(fuelBox);
     this.parts.push(fuelBox);
+    this.fuelBox = fuelBox;
     this.fuel = fuelBox.querySelector(".fuel")!;
     const healthBox = document.createElement("div");
     healthBox.style.cssText =
@@ -52,7 +54,12 @@ export class Hud {
     this.score.textContent = String(scoreFor(distance, bonus));
     const frac = Math.max(0, fuel / FUEL_MAX);
     this.fuel.style.width = (frac * 100).toFixed(1) + "%";
-    this.fuel.style.background = frac < 0.25 ? "#e8412c" : "#f2c230";
+    const low = isLowFuel(fuel);
+    const flash = low && Math.floor(performance.now() / 250) % 2 === 0;
+    this.fuel.style.background = low ? (flash ? "#fff1b0" : "#e8412c") : "#f2c230";
+    this.fuelBox.style.color = low ? "#ff6a50" : "#fff";
+    this.fuelBox.style.opacity = low && !flash ? "0.55" : "1";
+    this.fuelBox.firstElementChild!.textContent = low ? "LOW FUEL" : "FUEL";
     const hp = Math.max(0, health / HEALTH_MAX);
     this.health.style.width = (hp * 100).toFixed(1) + "%";
     this.health.style.background = hp <= 0.3 ? "#e8412c" : "#3ecf6a";

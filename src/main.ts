@@ -13,6 +13,7 @@ import { nextScreen, simulationRuns, type Screen } from "./game/flow";
 import { loadHighScores, recordHighScore, type HighScore } from "./game/highscores";
 import { GameAudio } from "./audio/audio";
 import { Particles } from "./render/particles";
+import { isLowFuel } from "./game/fuel";
 
 const STEP = 1 / 60; // fixed simulation step
 
@@ -48,6 +49,7 @@ let prevShots = 0;
 let prevBonus = 0;
 let prevFuel = game.fuel;
 let prevHealth = game.health;
+let lowFuelTimer = 0;
 
 const muteBtn = document.createElement("button");
 muteBtn.style.cssText = "position:absolute;top:52px;right:20px;pointer-events:auto;font-size:22px;background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.6);border-radius:8px;padding:4px 10px;cursor:pointer";
@@ -94,6 +96,7 @@ function beginFlight(): void {
   screen = "playing";
   screens.hide();
   audio.startMusic();
+  lowFuelTimer = 0;
   prevShots = 0; prevBonus = 0; prevFuel = game.fuel; prevHealth = game.health;
 }
 
@@ -123,7 +126,8 @@ document.addEventListener("visibilitychange", () => {
 });
 
 function frame(now: number): void {
-  accumulator += Math.min((now - last) / 1000, 0.25);
+  const nowDelta = Math.min((now - last) / 1000, 0.25);
+  accumulator += nowDelta;
   last = now;
   if (!simulationRuns(screen, tabHidden)) accumulator = 0;
 
@@ -157,6 +161,15 @@ function frame(now: number): void {
   if (game.bonus > prevBonus) audio.explosion();
   if (game.fuel > prevFuel + 0.4) audio.refuel();
   if (game.health < prevHealth) audio.hit();
+  if (!isLowFuel(game.fuel)) {
+    lowFuelTimer = 0;
+  } else if (simulationRuns(screen, tabHidden) && game.phase === "flying") {
+    lowFuelTimer -= nowDelta;
+    if (lowFuelTimer <= 0) {
+      audio.lowFuel();
+      lowFuelTimer = 3;
+    }
+  }
   prevShots = game.shots.length;
   prevBonus = game.bonus;
   prevFuel = game.fuel;

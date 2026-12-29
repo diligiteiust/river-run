@@ -79,6 +79,7 @@ export class GameAudio {
   explosion(): void { this.noise(0.28, 0.7); this.tone(140, 0.22, "sawtooth", 0.2, -80); }
   refuel(): void { this.tone(420, 0.12, "sine", 0.2, 180); }
   crash(): void { this.noise(0.5, 0.9); this.tone(90, 0.45, "triangle", 0.3, -40); }
+  lowFuel(): void { if (!this.muted) this.tone(880, 0.12, "square", 0.18); }
   hit(): void { this.tone(180, 0.16, "sawtooth", 0.25, -60); }
 
   startMusic(): void {

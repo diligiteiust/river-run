@@ -14,7 +14,7 @@ describe("wider river", () => {
     }
   });
 
-  it("keeps obstacles, boats and enemies inside the channel, and depots span it", () => {
+  it("keeps obstacles, boats and enemies inside the channel, and depots are smaller pads inside it", () => {
     const objects = [...obstaclesBetween(0, 10000), ...boatsBetween(0, 10000), ...enemiesBetween(0, 10000)];
     expect(objects.length).toBeGreaterThan(0);
     for (const o of objects) {
@@ -25,8 +25,9 @@ describe("wider river", () => {
     for (let n = 0; n < 12; n++) {
       const depot = depotAt(n);
       const s = riverSlice(depot.d);
-      expect(depot.x - depot.halfWidth).toBeCloseTo(s.left + 0.4, 6);
-      expect(depot.x + depot.halfWidth).toBeCloseTo(s.right - 0.4, 6);
+      expect(depot.x - depot.halfWidth).toBeGreaterThan(s.left);
+      expect(depot.x + depot.halfWidth).toBeLessThan(s.right);
+      expect(depot.halfWidth * 2).toBeLessThan((s.right - s.left) / 2);
     }
   });
 });

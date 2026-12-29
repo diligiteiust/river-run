@@ -36,7 +36,7 @@ Then open the local address it prints (usually http://localhost:5173).
 | Restart after a crash | R, Enter, or Space |
 | Main menu | Main menu button on the pause and game-over screens |
 
-Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. Fly over a yellow fuel depot to refuel. Running out of fuel ends the flight. Shooting a depot gives points, but removes it.
+Space shoots while flying and restarts only after a crash. Further along, moving boats cross the river; steer clear or shoot them. Fuel drains over time. To refuel, fly over one of the yellow fuel pads. Each pad covers only part of the river's width and has two bright yellow markers, so steer toward it. Running out of fuel ends the flight. Below 25% fuel, the fuel gauge flashes LOW FUEL and the game beeps, unless sound is muted. Shooting a depot gives 80 points, but removes it so you can no longer refuel there.
 
 Later, dark red enemies appear. An enemy turns yellow just before it fires, and its shot keeps the position the jet was in when the warning started. Steer out of that line to dodge. Each enemy shot that hits removes 10 health from the HEALTH bar. Ten hits end the flight with SHOT DOWN. Hitting a bank, rock, ship, or boat, or running out of fuel, still ends the flight immediately. Health returns to 100 on restart. There are no health pickups.
 

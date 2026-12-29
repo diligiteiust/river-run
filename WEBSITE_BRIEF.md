@@ -23,8 +23,8 @@ Built (Phase 5 in progress, playable locally, not released):
 - Static rocks and ships to dodge, which crash the jet on contact
 - Shoot obstacles with Space or F to destroy them and add points
 - Difficulty rises with distance: obstacles appear more often and the river narrows, with a way through always left
-- Fuel gauge that drains over time; fly over a fuel depot to refuel; running out ends the flight with an OUT OF FUEL screen
-- Shooting a fuel depot gives points, but the depot is then gone
+- Fuel gauge that drains over time; steer over a small yellow fuel pad to refuel; below 25% fuel the gauge flashes and a short beep sounds; running out ends the flight with an OUT OF FUEL screen
+- Shooting a fuel depot gives 80 points, but the depot is then gone
 - Moving boats appear further along, from about distance 2000, and cross the river; dodge them or shoot them for points
 - Enemies appear further along, from about distance 3700, flash yellow before firing, and shoot toward where the jet was when the warning started
 - Health bar starts at 100; each enemy hit takes 10%, and zero health ends the flight with SHOT DOWN. Bank, obstacle, and fuel crashes still end the flight immediately. Health resets on restart; there are no health pickups
