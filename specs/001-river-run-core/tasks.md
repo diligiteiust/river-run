@@ -98,7 +98,7 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 
 ## Phase 4: Enemies that shoot back (US4)
 
-**Goal**: Enemies fire at the jet; the player dodges and shoots back.
+**Goal**: Enemies fire at the jet; the player dodges and shoots back. Decided in d4: the jet has 100 health points, each enemy hit takes 10%, and the flight ends at zero with a SHOT DOWN screen. Other crashes still end the flight immediately. No health pickups.
 
 - [ ] T034 [P] [US4] Unit tests for enemy fire timing, enemy projectiles, and hits on the jet
 - [ ] T035 [US4] Add enemies that appear at a set distance and fire at or toward the jet

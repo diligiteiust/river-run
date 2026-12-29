@@ -3,6 +3,7 @@ import { createJetState, updateJet, type Controls, type Jet } from "./jet";
 import { hitsBank, overlapsObject } from "./collision";
 import { depotsBetween, obstaclesBetween, type RiverObject } from "./spawner";
 import { boatsBetween, moveBoats } from "./moving";
+import { enemiesBetween } from "./enemies";
 import { FUEL_MAX, drainFuel, refuel } from "./fuel";
 import { FIRE_COOLDOWN, SHOT_RANGE, SHOT_SPEED, shotHits, type Shot } from "./projectile";
 
@@ -64,6 +65,9 @@ function updateObjects(state: GameState): void {
     if (!known.has(o.id)) state.objects.push(o);
   }
   for (const o of boatsBetween(state.distance - BEHIND, state.distance + AHEAD)) {
+    if (!known.has(o.id)) state.objects.push(o);
+  }
+  for (const o of enemiesBetween(state.distance - BEHIND, state.distance + AHEAD)) {
     if (!known.has(o.id)) state.objects.push(o);
   }
   state.objects = state.objects.filter((o) => o.d >= state.distance - BEHIND);

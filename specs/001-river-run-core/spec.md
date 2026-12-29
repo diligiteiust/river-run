@@ -86,7 +86,7 @@ Finally, enemies appear that shoot at the jet. The player has to avoid being sho
 
 1. **Given** the jet reaches the enemy distance, **When** play continues, **Then** enemies appear and fire projectiles at or toward the jet.
 2. **Given** an enemy projectile is heading for the jet, **When** the player steers out of its path, **Then** the jet is not hit.
-3. **Given** an enemy projectile reaches the jet, **When** it hits, **Then** the jet is destroyed (or loses a life, see open questions) and the flight ends or continues accordingly.
+3. **Given** an enemy projectile reaches the jet, **When** it hits, **Then** the jet loses 10% of its maximum health; **When** health reaches zero, **Then** the flight ends with a SHOT DOWN screen. Decided by Artur in d4: health points, each hit takes 10% of health points.
 4. **Given** an enemy is ahead, **When** the player shoots and hits it, **Then** the enemy is destroyed and points are added.
 
 ---
@@ -162,7 +162,7 @@ These can be answered later in Nunc Age Decisions; none blocks Phase 1 except th
 
 1. Confirm the proposed stack (TypeScript, Vite, Three.js), keyboard-first controls, and the five phases (d2). Answered: confirmed, "Looks good, start Phase 1".
 2. Fuel: should the game include fuel and fuel depots like the original? (proposed for Phase 2)
-3. Lives: one crash ends the game, or does the player have several lives?
+3. Lives: one crash ends the game, or does the player have several lives? Answered in d4: add health points (100); each enemy hit takes 10% of health points, so ten hits end the flight. Bank, obstacle, and fuel crashes still end the flight immediately. No health pickups for now.
 4. Camera: behind and above the jet (chase view), or a higher top-down-like 3D view?
 5. Controls: which keys, and should touch or gamepad be supported later?
 6. Sound: wanted from the start, or only in Phase 5?
