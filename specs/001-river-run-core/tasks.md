@@ -114,6 +114,8 @@ Tasks are grouped by roadmap phase. Later phases are outlined and will be refine
 **Goal**: Better graphics, sound, menus, high scores, and a web deploy.
 
 - [x] T038 [US5] Improve graphics: lighting, water, terrain, models, and simple effects
+- [x] Top-speed steering (p5-4): steering scales from 16 at cruise to 30 at top speed (2395d3a)
+- [x] Better graphics (u-4a011355): trees and houses on both banks, shaped boats, ships and enemies, richer lighting, fog, water and banks (d2c8e50)
 - [x] T039 [P] [US5] Add original sound effects and music, with mute
 - [x] T040 [US5] Add start menu, pause, controls help, and game-over screen
 - [x] T041 [US5] Add local high scores in `localStorage`

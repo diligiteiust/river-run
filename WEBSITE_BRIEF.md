@@ -35,11 +35,14 @@ Built (Phase 5 in progress, playable locally, not released):
 - Local high scores saved in the browser, top 5 by score, with distance and score
 - Original sound effects and music generated in the browser; M or the sound icon mutes, and mute is remembered
 - Modest visual polish: sky gradient, water shimmer, explosion particles when an object is destroyed or the jet crashes, and HUD styling
+- Sideways steering stays at 16 units per second up to cruise speed and rises to 30 at top speed, so the jet can follow the sharpest bends at top speed
+- Low-poly trees (pines, oaks, and poplars) and small houses on both banks, placed with variety and kept off the water
+- Boats with a shaped hull, cabin, color stripes, and a small wake; ships and enemies also have shaped hulls and extra detail
+- Hemisphere light plus a sun, distance fog matched to the sky, shaded water, and banks with a sandy shore and rolling ground
 
 Planned:
 
-- Top-speed steering, if that change is chosen
-- Web release, once a host is chosen
+- Web release, if Artur decides to publish. His chosen release is his own Diligite Iustitiam website (repo diligiteiust/mainwebsite) and a public GitHub repo, diligiteiust/river-run. Nothing is published yet.
 
 ## Pricing / links
 
@@ -47,8 +50,14 @@ TBD
 
 ## Screenshots / assets
 
-No screenshots saved in the repo yet. All visuals are original, built from simple 3D shapes (jet, river, banks, terrain).
+All visuals are original, built from simple 3D shapes in code (jet, river, banks, terrain, trees, houses, boats).
+
+- docs/screenshots/menu.png: start menu
+- docs/screenshots/river-start.png: early flight, trees and houses on both banks
+- docs/screenshots/river-ship.png: a ship on the river
+- docs/screenshots/river-boat.png: a boat with cabin and wake
+- docs/screenshots/river-enemy.png: an enemy boat. Enemies normally appear later; this shot moved their start earlier only for the picture.
 
 ## Latest release highlights
 
-No public release yet. Phase 5 polish built so far (2026-12-28): start menu, pause, game-over screen, local top 5 high scores, original procedural sound and music with mute, and modest visual polish. The earlier flight, obstacles, fuel, boats, enemies, and health are unchanged. Top-speed steering and publishing are still open.
+No public release yet. Phase 5 polish built so far (2026-12-28): start menu, pause, game-over screen, local top 5 high scores, original procedural sound and music with mute, and modest visual polish. The earlier flight, obstacles, fuel, boats, enemies, and health are unchanged. Top-speed steering and the better graphics are done. Publishing is still open.
